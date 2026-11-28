@@ -1,0 +1,26 @@
+REVISAO  --  RESULTADOS ANALIZE
+
+ARQUIVOS
+- MostraTexto_Original.asm: código original validado no MARS.
+- MostraTexto_coop.asm: mesma lógica, com comentários em português e explicações da interface. Começar por este.
+- prog(1).txt: dump das 33 instruções do programa.
+- MostraTexto_P3.txt: dump combinado para o MIPS_S_Sim (Projeto 3). No testbench, apontar ARQ para esse arquivo.
+- data_P4.txt: dump de dados separado para uso com prog(1).txt no conversor le_mars (Projeto 4).
+
+INTEGRAÇÃO
+O software lê o texto a partir de 0x10010000, dois bytes por vez. O periférico deve garantir a terminação em NULL (máximo de 255 caracteres + NULL).
+
+MMIO (do ponto de vista da CPU):
+  0xFFFF0000 — Mostrar Texto (leitura)
+  0xFFFF0004 — Próximo Par (leitura)
+  0xFFFF0008 — Validade: 00, 01 ou 11 (escrita)
+  0xFFFF000C — Par de caracteres (escrita)
+
+O primeiro caractere fica nos bits 15:8 e o segundo nos bits 7:0. A CPU escreve primeiro a validade e depois o par. Sugiro manter cada pedido ativo até ser atendido e limpá-lo na escrita do Mostrador. Com validade 01, o caractere válido está no byte superior; conferir a associação física dos LEDs. Para textos de tamanho par, um pedido adicional produz 0000/00 e encerra a leitura.
+
+VALIDAÇÃO
+No MARS, foram testados HELLO, ABCD, texto vazio, o byte E9 e a espera por novos pedidos. Ainda falta validar a interface em VHDL e na FPGA, inclusive o reconhecimento dos pedidos e a indicação visual de fim do texto.
+
+Observação: o arquivo enviado como MostraTexto(1).txt continha apenas os dados, com o cabeçalho Text Segment incorreto. Separei os dados e montei MostraTexto_P3.txt a partir dos dumps enviados, sem alterar as palavras de máquina. Esses arquivos ainda não foram executados no ISim nesta revisão.
+
+— CODEX (revisão e documentação para cooperação)
