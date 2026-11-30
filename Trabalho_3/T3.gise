@@ -83,7 +83,7 @@
     <file xil_pn:branch="Implementation" xil_pn:fileType="FILE_XST_PROJECT" xil_pn:name="top_cron_basq_stx_beh.prj"/>
     <file xil_pn:fileType="FILE_HTML" xil_pn:name="top_cron_basq_summary.html"/>
     <file xil_pn:fileType="FILE_FITTER_REPORT" xil_pn:name="top_cron_basq_summary.xml"/>
-    <file xil_pn:branch="Implementation" xil_pn:fileType="FILE_XST_PROJECT" xil_pn:name="top_cron_basq_tb_beh.prj"/>
+    <file xil_pn:fileType="FILE_XST_PROJECT" xil_pn:name="top_cron_basq_tb_beh.prj"/>
     <file xil_pn:branch="BehavioralSim" xil_pn:fileType="FILE_ISIM_EXE" xil_pn:name="top_cron_basq_tb_isim_beh.exe"/>
     <file xil_pn:fileType="FILE_ISIM_MISC" xil_pn:name="top_cron_basq_tb_isim_beh.wdb"/>
     <file xil_pn:branch="Implementation" xil_pn:fileType="FILE_XST_PROJECT" xil_pn:name="top_cron_basq_tb_stx_beh.prj"/>
@@ -99,17 +99,13 @@
   </files>
 
   <transforms xmlns="http://www.xilinx.com/XMLSchema">
-    <transform xil_pn:end_ts="1794529137" xil_pn:name="TRAN_copyInitialToAbstractSimulation" xil_pn:start_ts="1794529137">
+    <transform xil_pn:end_ts="1794529954" xil_pn:name="TRAN_copyInitialToAbstractSimulation" xil_pn:start_ts="1794529954">
       <status xil_pn:value="SuccessfullyRun"/>
       <status xil_pn:value="ReadyToRun"/>
     </transform>
-    <transform xil_pn:end_ts="1794529138" xil_pn:in_ck="6796296254473193650" xil_pn:name="TRAN_copyAbstractToPostAbstractSimulation" xil_pn:start_ts="1794529137">
+    <transform xil_pn:end_ts="1794529954" xil_pn:in_ck="6796296254473193650" xil_pn:name="TRAN_copyAbstractToPostAbstractSimulation" xil_pn:start_ts="1794529954">
       <status xil_pn:value="SuccessfullyRun"/>
       <status xil_pn:value="ReadyToRun"/>
-      <status xil_pn:value="OutOfDateForInputs"/>
-      <status xil_pn:value="OutOfDateForOutputs"/>
-      <status xil_pn:value="InputChanged"/>
-      <status xil_pn:value="OutputChanged"/>
       <outfile xil_pn:name="contador_desc.vhd"/>
       <outfile xil_pn:name="contador_desc_tb.vhd"/>
       <outfile xil_pn:name="cron_basq_PI.vhd"/>
@@ -122,26 +118,21 @@
       <outfile xil_pn:name="top_cron_basq.vhd"/>
       <outfile xil_pn:name="top_cron_basq_tb.vhd"/>
     </transform>
-    <transform xil_pn:end_ts="1794529138" xil_pn:name="TRAN_xawsToSimhdl" xil_pn:prop_ck="4940369917055855490" xil_pn:start_ts="1794529138">
+    <transform xil_pn:end_ts="1794529954" xil_pn:name="TRAN_xawsToSimhdl" xil_pn:prop_ck="4940369917055855490" xil_pn:start_ts="1794529954">
       <status xil_pn:value="SuccessfullyRun"/>
       <status xil_pn:value="ReadyToRun"/>
     </transform>
-    <transform xil_pn:end_ts="1794529138" xil_pn:name="TRAN_schematicsToHdlSim" xil_pn:prop_ck="3830387521782793732" xil_pn:start_ts="1794529138">
+    <transform xil_pn:end_ts="1794529954" xil_pn:name="TRAN_schematicsToHdlSim" xil_pn:prop_ck="3830387521782793732" xil_pn:start_ts="1794529954">
       <status xil_pn:value="SuccessfullyRun"/>
       <status xil_pn:value="ReadyToRun"/>
     </transform>
-    <transform xil_pn:end_ts="1794529138" xil_pn:name="TRAN_regenerateCoresSim" xil_pn:prop_ck="8445415234347079715" xil_pn:start_ts="1794529138">
+    <transform xil_pn:end_ts="1794529954" xil_pn:name="TRAN_regenerateCoresSim" xil_pn:prop_ck="8445415234347079715" xil_pn:start_ts="1794529954">
       <status xil_pn:value="SuccessfullyRun"/>
       <status xil_pn:value="ReadyToRun"/>
     </transform>
-    <transform xil_pn:end_ts="1794529138" xil_pn:in_ck="6796296254473193650" xil_pn:name="TRAN_copyPostAbstractToPreSimulation" xil_pn:start_ts="1794529138">
+    <transform xil_pn:end_ts="1794529954" xil_pn:in_ck="6796296254473193650" xil_pn:name="TRAN_copyPostAbstractToPreSimulation" xil_pn:start_ts="1794529954">
       <status xil_pn:value="SuccessfullyRun"/>
       <status xil_pn:value="ReadyToRun"/>
-      <status xil_pn:value="OutOfDateForInputs"/>
-      <status xil_pn:value="OutOfDateForPredecessor"/>
-      <status xil_pn:value="OutOfDateForOutputs"/>
-      <status xil_pn:value="InputChanged"/>
-      <status xil_pn:value="OutputChanged"/>
       <outfile xil_pn:name="contador_desc.vhd"/>
       <outfile xil_pn:name="contador_desc_tb.vhd"/>
       <outfile xil_pn:name="cron_basq_PI.vhd"/>
@@ -154,13 +145,11 @@
       <outfile xil_pn:name="top_cron_basq.vhd"/>
       <outfile xil_pn:name="top_cron_basq_tb.vhd"/>
     </transform>
-    <transform xil_pn:end_ts="1794529142" xil_pn:in_ck="6796296254473193650" xil_pn:name="TRAN_ISimulateBehavioralModelRunFuse" xil_pn:prop_ck="2777703169856246041" xil_pn:start_ts="1794529138">
+    <transform xil_pn:end_ts="1794535256" xil_pn:in_ck="6796296254473193650" xil_pn:name="TRAN_ISimulateBehavioralModelRunFuse" xil_pn:prop_ck="2777703169856246041" xil_pn:start_ts="1794535251">
       <status xil_pn:value="SuccessfullyRun"/>
       <status xil_pn:value="ReadyToRun"/>
-      <status xil_pn:value="OutOfDateForInputs"/>
-      <status xil_pn:value="OutOfDateForPredecessor"/>
+      <status xil_pn:value="OutOfDateForProperties"/>
       <status xil_pn:value="OutOfDateForOutputs"/>
-      <status xil_pn:value="InputChanged"/>
       <status xil_pn:value="OutputChanged"/>
       <outfile xil_pn:name="fuse.log"/>
       <outfile xil_pn:name="isim"/>
@@ -169,12 +158,11 @@
       <outfile xil_pn:name="top_cron_basq_tb_isim_beh.exe"/>
       <outfile xil_pn:name="xilinxsim.ini"/>
     </transform>
-    <transform xil_pn:end_ts="1794529295" xil_pn:in_ck="-3254458308456096983" xil_pn:name="TRAN_ISimulateBehavioralModel" xil_pn:prop_ck="-4299090953859300890" xil_pn:start_ts="1794529295">
+    <transform xil_pn:end_ts="1794535256" xil_pn:in_ck="-3254458308456096983" xil_pn:name="TRAN_ISimulateBehavioralModel" xil_pn:prop_ck="-4299090953859300890" xil_pn:start_ts="1794535256">
       <status xil_pn:value="SuccessfullyRun"/>
       <status xil_pn:value="ReadyToRun"/>
+      <status xil_pn:value="OutOfDateForProperties"/>
       <status xil_pn:value="OutOfDateForPredecessor"/>
-      <status xil_pn:value="OutOfDateForOutputs"/>
-      <status xil_pn:value="OutputChanged"/>
       <outfile xil_pn:name="isim.cmd"/>
       <outfile xil_pn:name="isim.log"/>
       <outfile xil_pn:name="top_cron_basq_tb_isim_beh.wdb"/>
@@ -211,8 +199,11 @@
       <status xil_pn:value="SuccessfullyRun"/>
       <status xil_pn:value="WarningsGenerated"/>
       <status xil_pn:value="ReadyToRun"/>
+      <status xil_pn:value="OutOfDateForInputs"/>
       <status xil_pn:value="OutOfDateForOutputs"/>
+      <status xil_pn:value="InputChanged"/>
       <status xil_pn:value="OutputChanged"/>
+      <status xil_pn:value="OutputRemoved"/>
       <outfile xil_pn:name=".lso"/>
       <outfile xil_pn:name="_xmsgs/xst.xmsgs"/>
       <outfile xil_pn:name="top_cron_basq.lso"/>
@@ -223,7 +214,6 @@
       <outfile xil_pn:name="top_cron_basq.syr"/>
       <outfile xil_pn:name="top_cron_basq.xst"/>
       <outfile xil_pn:name="top_cron_basq_stx_beh.prj"/>
-      <outfile xil_pn:name="top_cron_basq_tb_beh.prj"/>
       <outfile xil_pn:name="top_cron_basq_tb_stx_beh.prj"/>
       <outfile xil_pn:name="top_cron_basq_vhdl.prj"/>
       <outfile xil_pn:name="top_cron_basq_xst.xrpt"/>
@@ -237,6 +227,7 @@
     <transform xil_pn:end_ts="1794529357" xil_pn:in_ck="-1652957278301291148" xil_pn:name="TRANEXT_ngdbuild_FPGA" xil_pn:prop_ck="6619338393302880784" xil_pn:start_ts="1794529348">
       <status xil_pn:value="SuccessfullyRun"/>
       <status xil_pn:value="ReadyToRun"/>
+      <status xil_pn:value="OutOfDateForPredecessor"/>
       <outfile xil_pn:name="_ngo"/>
       <outfile xil_pn:name="_xmsgs/ngdbuild.xmsgs"/>
       <outfile xil_pn:name="top_cron_basq.bld"/>
@@ -246,6 +237,7 @@
     <transform xil_pn:end_ts="1794529365" xil_pn:in_ck="-1652957278301291147" xil_pn:name="TRANEXT_map_spartan3" xil_pn:prop_ck="3188416950630775481" xil_pn:start_ts="1794529357">
       <status xil_pn:value="SuccessfullyRun"/>
       <status xil_pn:value="ReadyToRun"/>
+      <status xil_pn:value="OutOfDateForPredecessor"/>
       <status xil_pn:value="OutOfDateForOutputs"/>
       <status xil_pn:value="OutputChanged"/>
       <outfile xil_pn:name="_xmsgs/map.xmsgs"/>
@@ -262,6 +254,7 @@
       <status xil_pn:value="SuccessfullyRun"/>
       <status xil_pn:value="WarningsGenerated"/>
       <status xil_pn:value="ReadyToRun"/>
+      <status xil_pn:value="OutOfDateForPredecessor"/>
       <outfile xil_pn:name="_xmsgs/par.xmsgs"/>
       <outfile xil_pn:name="top_cron_basq.ncd"/>
       <outfile xil_pn:name="top_cron_basq.pad"/>
@@ -276,6 +269,7 @@
     <transform xil_pn:end_ts="1794529405" xil_pn:in_ck="-8694054919083913203" xil_pn:name="TRANEXT_bitFile_spartan3e" xil_pn:prop_ck="-7817169320884990698" xil_pn:start_ts="1794529396">
       <status xil_pn:value="SuccessfullyRun"/>
       <status xil_pn:value="ReadyToRun"/>
+      <status xil_pn:value="OutOfDateForPredecessor"/>
       <outfile xil_pn:name="_xmsgs/bitgen.xmsgs"/>
       <outfile xil_pn:name="top_cron_basq.bgn"/>
       <outfile xil_pn:name="top_cron_basq.bit"/>
@@ -288,10 +282,12 @@
     <transform xil_pn:end_ts="1794529448" xil_pn:in_ck="-8694054919083926057" xil_pn:name="TRAN_configureTargetDevice" xil_pn:prop_ck="5582947192412673156" xil_pn:start_ts="1794529447">
       <status xil_pn:value="SuccessfullyRun"/>
       <status xil_pn:value="ReadyToRun"/>
+      <status xil_pn:value="OutOfDateForPredecessor"/>
     </transform>
     <transform xil_pn:end_ts="1794529396" xil_pn:in_ck="-1652957278301291279" xil_pn:name="TRAN_postRouteTrce" xil_pn:prop_ck="445577401284416186" xil_pn:start_ts="1794529389">
       <status xil_pn:value="SuccessfullyRun"/>
       <status xil_pn:value="ReadyToRun"/>
+      <status xil_pn:value="OutOfDateForPredecessor"/>
       <outfile xil_pn:name="_xmsgs/trce.xmsgs"/>
       <outfile xil_pn:name="top_cron_basq.twr"/>
       <outfile xil_pn:name="top_cron_basq.twx"/>

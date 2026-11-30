@@ -1,0 +1,1 @@
+-intstyle "ise" -incremental -o "/home/ise/VHDL/Trabalhos_VHDL/Trabalho 4/Projeto 1/T4_proj1/MIPS_S_withBRAMs_noPer_tb_isim_beh.exe" -prj "/home/ise/VHDL/Trabalhos_VHDL/Trabalho 4/Projeto 1/T4_proj1/MIPS_S_withBRAMs_noPer_tb_beh.prj" "work.MIPS_S_withBRAMs_noPer_tb" 

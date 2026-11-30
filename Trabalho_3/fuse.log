@@ -13,8 +13,8 @@ Parsing VHDL file "/home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/top_cron_basq.vhd" i
 Parsing VHDL file "/home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/top_cron_basq_tb.vhd" into library work
 Starting static elaboration
 Completed static elaboration
-Fuse Memory Usage: 98556 KB
-Fuse CPU Usage: 760 ms
+Fuse Memory Usage: 98552 KB
+Fuse CPU Usage: 930 ms
 Compiling package standard
 Compiling package std_logic_1164
 Compiling package numeric_std
@@ -31,9 +31,9 @@ Compiling architecture dspl_drv of entity dspl_drv [dspl_drv_default]
 Compiling architecture behavioral of entity top_cron_basq [\top_cron_basq(2,1)\]
 Compiling architecture behavioral of entity top_cron_basq_tb
 Time Resolution for simulation is 1ps.
-Waiting for 1 sub-compilation(s) to finish...
+Waiting for 5 sub-compilation(s) to finish...
 Compiled 24 VHDL Units
 Built simulation executable /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/top_cron_basq_tb_isim_beh.exe
-Fuse Memory Usage: 541540 KB
-Fuse CPU Usage: 1340 ms
-GCC CPU Usage: 1320 ms
+Fuse Memory Usage: 541544 KB
+Fuse CPU Usage: 1540 ms
+GCC CPU Usage: 1680 ms
