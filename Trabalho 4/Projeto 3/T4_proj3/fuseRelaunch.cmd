@@ -1,0 +1,1 @@
+-intstyle "ise" -incremental -o "/home/ise/VHDL/Trabalhos_VHDL/Trabalho_4/Projeto 3/T4_proj3/CPU_tb_isim_beh.exe" -prj "/home/ise/VHDL/Trabalhos_VHDL/Trabalho_4/Projeto 3/T4_proj3/CPU_tb_beh.prj" "work.CPU_tb" 
