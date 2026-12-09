@@ -33,10 +33,11 @@ entity periferico is
     port ( clock, reset : in std_logic;
     entra, proximo : in std_logic;
     chaves : in std_logic_vector(7 downto 0);
-    --char_cmd : in std_logic;
     ce_CPU, rw_CPU, bw_CPU : in std_logic;
     suspend_ack : in std_logic;
     data_out_CPU, d_address_CPU : in std_logic_vector(31 downto 0);
+    txt_end_reset : in std_logic;
+    
     ce_perif, rw_perif, bw_perif : out std_logic;
     d_address_perif, data_out_perif : out std_logic_vector(31 downto 0);
     suspend : out std_logic;
@@ -176,7 +177,7 @@ begin
     txt_end_inc: process(clock)
     begin
         if clock'event and clock='1' then
-            if reset='1' then 
+            if reset='1' or txt_end_reset='1' then 
                 current_address <= START_ADDR;
             elsif enable='1' then
                 current_address <= current_address + 1;
