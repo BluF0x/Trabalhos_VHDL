@@ -33,7 +33,7 @@ entity periferico is
     port ( clock, reset : in std_logic;
     entra, proximo : in std_logic;
     chaves : in std_logic_vector(7 downto 0);
-    char_cmd : in std_logic;
+    --char_cmd : in std_logic;
     ce_CPU, rw_CPU, bw_CPU : in std_logic;
     suspend_ack : in std_logic;
     data_out_CPU, d_address_CPU : in std_logic_vector(31 downto 0);
@@ -54,11 +54,11 @@ architecture Behavioral of periferico is
     cmd_ff_d, cmd_ff_q, cmd_ff_en : std_logic;
     char1_ff_d, char_1_ff_q : std_logic;
     char2_ff_d, char_1_ff_q : std_logic;
-    char_ff_en : std_logic;
 
     --Sinais da maquina de estado
     prox_s, cmd_prox: std_logic;
     ctrl_dspl : std_logic;
+    char_ff_en : std_logic;
 
     --Registradores
     txt_end_en, txt_end_q, txt_end_d : std_logic;
