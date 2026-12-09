@@ -1,49 +1,49 @@
 V3 28
 FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/contador_desc.vhd 2026/11/10.19:28:02 P.20131013
-EN work/contador_desc 1794529343 \
+EN work/contador_desc 1796064969 \
       FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/contador_desc.vhd \
       PB ieee/std_logic_1164 1381692176 PB ieee/NUMERIC_STD 1381692181
-AR work/contador_desc/Behavioral 1794529344 \
+AR work/contador_desc/Behavioral 1796064970 \
       FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/contador_desc.vhd \
-      EN work/contador_desc 1794529343
+      EN work/contador_desc 1796064969
 FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/cron_basq_PI.vhd 2026/11/12.23:06:36 P.20131013
-EN work/cron_basq_PI 1794529349 \
+EN work/cron_basq_PI 1796064975 \
       FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/cron_basq_PI.vhd \
       PB ieee/std_logic_1164 1381692176 PB ieee/NUMERIC_STD 1381692181
-AR work/cron_basq_PI/Behavioral 1794529350 \
+AR work/cron_basq_PI/Behavioral 1796064976 \
       FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/cron_basq_PI.vhd \
-      EN work/cron_basq_PI 1794529349 CP work/divisor CP work/contador_desc
+      EN work/cron_basq_PI 1796064975 CP work/divisor CP work/contador_desc
 FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/debounce.vhd 2026/11/08.19:03:01 P.20131013
-EN work/Debounce 1794529345 \
+EN work/Debounce 1796064971 \
       FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/debounce.vhd \
       PB ieee/std_logic_1164 1381692176 PB ieee/STD_LOGIC_UNSIGNED 1381692179
-AR work/Debounce/Debounce 1794529346 \
-      FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/debounce.vhd EN work/Debounce 1794529345
+AR work/Debounce/Debounce 1796064972 \
+      FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/debounce.vhd EN work/Debounce 1796064971
 FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/display_drive.vhd 2026/10/22.13:19:53 P.20131013
-EN work/dspl_drv 1794529351 \
+EN work/dspl_drv 1796064977 \
       FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/display_drive.vhd \
       PB ieee/std_logic_1164 1381692176 PB ieee/STD_LOGIC_UNSIGNED 1381692179
-AR work/dspl_drv/dspl_drv 1794529352 \
+AR work/dspl_drv/dspl_drv 1796064978 \
       FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/display_drive.vhd \
-      EN work/dspl_drv 1794529351 CP with
+      EN work/dspl_drv 1796064977 CP with
 FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/divisor.vhd 2026/10/26.21:27:31 P.20131013
-EN work/divisor 1794529341 \
+EN work/divisor 1796064967 \
       FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/divisor.vhd \
       PB ieee/std_logic_1164 1381692176
-AR work/divisor/Behavioral 1794529342 \
-      FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/divisor.vhd EN work/divisor 1794529341
+AR work/divisor/Behavioral 1796064968 \
+      FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/divisor.vhd EN work/divisor 1796064967
 FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/fsm_controle.vhd 2026/11/12.23:22:18 P.20131013
-EN work/fsm_controle 1794529347 \
+EN work/fsm_controle 1796064973 \
       FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/fsm_controle.vhd \
       PB ieee/std_logic_1164 1381692176
-AR work/fsm_controle/fsm_controle 1794529348 \
+AR work/fsm_controle/fsm_controle 1796064974 \
       FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/fsm_controle.vhd \
-      EN work/fsm_controle 1794529347
-FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/top_cron_basq.vhd 2026/11/13.00:21:19 P.20131013
-EN work/top_cron_basq 1794529353 \
+      EN work/fsm_controle 1796064973
+FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/top_cron_basq.vhd 2026/11/13.00:29:16 P.20131013
+EN work/top_cron_basq 1796064979 \
       FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/top_cron_basq.vhd \
       PB ieee/std_logic_1164 1381692176 PB ieee/NUMERIC_STD 1381692181
-AR work/top_cron_basq/Behavioral 1794529354 \
+AR work/top_cron_basq/Behavioral 1796064980 \
       FL /home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/top_cron_basq.vhd \
-      EN work/top_cron_basq 1794529353 CP work/debounce CP work/fsm_controle \
+      EN work/top_cron_basq 1796064979 CP work/debounce CP work/fsm_controle \
       CP work/cron_basq_PI CP work/dspl_drv

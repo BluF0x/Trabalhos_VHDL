@@ -1,0 +1,33 @@
+ Address    Code        Basic                     Source
+
+0x00400000  0x3c011001  lui $1,0x00001001     23   scrypt:	la		$t0,texto		# Generates a pointer to the plaintext
+0x00400004  0x34280000  ori $8,$1,0x00000000       
+0x00400008  0x3c011001  lui $1,0x00001001     24   		la		$t1,cipher		# Generates a pointer to the encrypted text
+0x0040000c  0x34290024  ori $9,$1,0x00000024       
+0x00400010  0x3c011001  lui $1,0x00001001     25   		la		$t2,key			# 
+0x00400014  0x342a0014  ori $10,$1,0x00000014      
+0x00400018  0x8d4a0000  lw $10,0x00000000($10)26   		lw		$t2,0($t2)		# Obtains the encrypting key
+0x0040001c  0x910b0000  lbu $11,0x00000000($8)28   		lbu		$t3,0($t0)		# Reads chr to encrypt (remember, LBU exists in
+0x00400020  0x11600005  beq $11,$0,0x00000005 30   		beq		$t3,$zero,sdec	# Tests if reached the end of the plaintext
+0x00400024  0x016a5826  xor $11,$11,$10       31   		xor		$t3,$t3,$t2		# Encrypt char
+0x00400028  0xa12b0000  sb $11,0x00000000($9) 32   		sb		$t3,0($t1)		# Write as a ciphered char
+0x0040002c  0x25080001  addiu $8,$8,0x0000000133   		addiu	$t0,$t0,1		# Increments pointer to plaintext
+0x00400030  0x25290001  addiu $9,$9,0x0000000134   		addiu	$t1,$t1,1		# Increments pointer to encrypted text
+0x00400034  0x08100007  j 0x0040001c          35   		j		encryp
+0x00400038  0xa12b0000  sb $11,0x00000000($9) 37   sdec:	sb		$t3,0($t1)		# Writes end of text char in the ciphered text
+0x0040003c  0x3c011001  lui $1,0x00001001     39   		la		$t0,cipher		# Generates a pointer to the ciphered text
+0x00400040  0x34280024  ori $8,$1,0x00000024       
+0x00400044  0x3c011001  lui $1,0x00001001     40   		la		$t1,decipher	# Generates a pointer to the deciphered text
+0x00400048  0x34290044  ori $9,$1,0x00000044       
+0x0040004c  0x3c011001  lui $1,0x00001001     41   		la		$t2,key			# 
+0x00400050  0x342a0014  ori $10,$1,0x00000014      
+0x00400054  0x8d4a0000  lw $10,0x00000000($10)42   		lw		$t2,0($t2)		# Obtains the decrypting key
+0x00400058  0x910b0000  lbu $11,0x00000000($8)43   decryp:	lbu		$t3,0($t0)		# Reads encrypted char
+0x0040005c  0x11600005  beq $11,$0,0x00000005 44   		beq		$t3,$zero,fdec	# Tests if reached the end of the ciphered text
+0x00400060  0x016a5826  xor $11,$11,$10       45   		xor		$t3,$t3,$t2		# Decrypt char
+0x00400064  0xa12b0000  sb $11,0x00000000($9) 46   		sb		$t3,0($t1)		# Writes it as deciphered text
+0x00400068  0x25080001  addiu $8,$8,0x0000000147   		addiu	$t0,$t0,1		# Increments pointer to encrypted text
+0x0040006c  0x25290001  addiu $9,$9,0x0000000148   		addiu	$t1,$t1,1		# Increments pointer to plaintext
+0x00400070  0x08100016  j 0x00400058          49   		j		decryp
+0x00400074  0xa12b0000  sb $11,0x00000000($9) 51   fdec:	sb		$t3,0($t1)		# writes end of text char in the deciphered text
+0x00400078  0x0810001e  j 0x00400078          53   end:	j	end			

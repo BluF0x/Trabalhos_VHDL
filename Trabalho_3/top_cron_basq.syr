@@ -114,8 +114,7 @@ Architecture behavioral of Entity contador_desc is up to date.
 Compiling vhdl file "/home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/debounce.vhd" in Library work.
 Architecture debounce of Entity debounce is up to date.
 Compiling vhdl file "/home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/fsm_controle.vhd" in Library work.
-Entity <fsm_controle> compiled.
-Entity <fsm_controle> (Architecture <fsm_controle>) compiled.
+Architecture fsm_controle of Entity fsm_controle is up to date.
 Compiling vhdl file "/home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/cron_basq_PI.vhd" in Library work.
 Architecture behavioral of Entity cron_basq_pi is up to date.
 Compiling vhdl file "/home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/display_drive.vhd" in Library work.
@@ -160,8 +159,8 @@ Analyzing hierarchy for entity <contador_desc> in library <work> (architecture <
 Analyzing generic Entity <top_cron_basq> in library <work> (Architecture <behavioral>).
 	CLKS_POR_CENTESIMO = 250000
 	DIV_RATE = 4000000
-WARNING:Xst:790 - "/home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/top_cron_basq.vhd" line 182: Index value(s) does not match array range, simulation mismatch.
-WARNING:Xst:790 - "/home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/top_cron_basq.vhd" line 183: Index value(s) does not match array range, simulation mismatch.
+WARNING:Xst:790 - "/home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/top_cron_basq.vhd" line 160: Index value(s) does not match array range, simulation mismatch.
+WARNING:Xst:790 - "/home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/top_cron_basq.vhd" line 161: Index value(s) does not match array range, simulation mismatch.
 Entity <top_cron_basq> analyzed. Unit <top_cron_basq> generated.
 
 Analyzing generic Entity <Debounce> in library <work> (Architecture <Debounce>).
@@ -341,7 +340,7 @@ Unit <cron_basq_PI> synthesized.
 Synthesizing Unit <top_cron_basq>.
     Related source file is "/home/ise/VHDL/Trabalhos_VHDL/Trabalho_3/top_cron_basq.vhd".
 WARNING:Xst:1780 - Signal <carga_min> is never used or assigned. This unconnected signal will be trimmed during the optimization process.
-    Found 100x8-bit ROM for signal <centesimos_bcd$rom0000> created at line 183.
+    Found 100x8-bit ROM for signal <centesimos_bcd$rom0000> created at line 161.
     Found 4x6-bit ROM for signal <segundos_conv>.
     Found 64x8-bit ROM for signal <segundos_bcd>.
     Found 1-of-4 decoder for signal <quarto>.
@@ -842,8 +841,8 @@ Offset:              4.450ns (Levels of Logic = 1)
 =========================================================================
 
 
-Total REAL time to Xst completion: 8.00 secs
-Total CPU time to Xst completion: 3.07 secs
+Total REAL time to Xst completion: 7.00 secs
+Total CPU time to Xst completion: 1.99 secs
  
 --> 
 

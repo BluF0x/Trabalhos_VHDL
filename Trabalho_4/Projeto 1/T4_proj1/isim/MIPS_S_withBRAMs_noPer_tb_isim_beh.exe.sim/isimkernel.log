@@ -1,0 +1,30 @@
+Command line:
+   MIPS_S_withBRAMs_noPer_tb_isim_beh.exe
+     -simmode  gui
+     -simrunnum  0
+     -socket  40997
+
+Mon Nov 30 18:37:35 2026
+
+
+ Elaboration Time: 0.29 sec
+
+ Current Memory Usage: 208.519 Meg
+
+ Total Signals          : 505
+ Total Nets             : 2912
+ Total Signal Drivers   : 188
+ Total Blocks           : 131
+ Total Primitive Blocks : 58
+ Total Processes        : 175
+ Total Traceable Variables  : 596
+ Total Scalar Nets and Variables : 101565
+Total Line Count : 518
+Total Line Count : 518
+
+ Total Simulation Time: 1.19 sec
+
+ Current Memory Usage: 286.118 Meg
+
+Mon Nov 30 18:39:57 2026
+

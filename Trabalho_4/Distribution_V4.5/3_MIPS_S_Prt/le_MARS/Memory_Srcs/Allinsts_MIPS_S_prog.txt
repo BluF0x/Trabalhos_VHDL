@@ -1,0 +1,88 @@
+ Address    Code        Basic                     Source
+
+0x00400000  0x3c0800f3  lui $8,0x000000f3     22   	lui		$t0,0xf3		#
+0x00400004  0x35080023  ori $8,$8,0x00000023  23   	ori		$t0,$t0,0x23	# $t0<= 0x00f30023
+0x00400008  0x3c090052  lui $9,0x00000052     24   	lui		$t1,0x52		#
+0x0040000c  0x352900e2  ori $9,$9,0x000000e2  25   	ori		$t1,$t1,0xe2	# $t1<= 0x005200e2
+0x00400010  0x3c0a0000  lui $10,0x00000000    26   	lui		$t2,0x00		#
+0x00400014  0x354a008f  ori $10,$10,0x0000008f27   	ori		$t2,$t2,0x8f	# $t2<= 0x0000008f
+0x00400018  0x112a002d  beq $9,$10,0x0000002d 28   	beq		$t1,$t2,loop	# This instruction must never jump
+0x0040001c  0x152a0001  bne $9,$10,0x00000001 29   	bne		$t1,$t2,next_i	# This instruction must always jump
+0x00400020  0x254a008f  addiu $10,$10,0x00000030   	addiu	$t2,$t2,0x8f	# This instruction must never execute
+0x00400024  0x01095821  addu $11,$8,$9        32   	addu	$t3,$t0,$t1		# $t3<= 0x00f30023 + 0x005200e2 = 0x01450105
+0x00400028  0x01096023  subu $12,$8,$9        33   	subu	$t4,$t0,$t1		# $t4<= 0x00f30023 - 0x005200e2 = 0x00a0ff41
+0x0040002c  0x01296823  subu $13,$9,$9        34   	subu	$t5,$t1,$t1		# $t5<= 0x0
+0x00400030  0x01097024  and $14,$8,$9         35   	and		$t6,$t0,$t1		# $t6<= 0x00f30023 and 0x005200e2 = 0x00520022
+0x00400034  0x01097825  or $15,$8,$9          36   	or		$t7,$t0,$t1		# $t7<= 0x00f30023 or  0x005200e2 = 0x00f300e3
+0x00400038  0x0109c026  xor $24,$8,$9         37   	xor		$t8,$t0,$t1		# $t8<= 0x00f30023 xor 0x005200e2 = 0x00a100c1
+0x0040003c  0x0109c827  nor $25,$8,$9         38   	nor		$t9,$t0,$t1		# $t9<= 0x00f30023 nor 0x005200e2 = 0xff0cff1c
+0x00400040  0x01090019  multu $8,$9           39   	multu	$t0,$t1			# Hi&Lo<=0x00f30023*0x005200e2=0x00004dd6e1bc1ee6
+0x00400044  0x00008010  mfhi $16              40   	mfhi	$s0				# $s0<= 0x00004dd6
+0x00400048  0x00008812  mflo $17              41   	mflo	$s1				# $s1<= 0xe1bc1ee6
+0x0040004c  0x0109001b  divu $8,$9            42   	divu	$t0,$t1			
+0x00400050  0x250800ab  addiu $8,$8,0x000000ab44   	addiu	$t0,$t0,0x00ab	# $t0<= 0x00f30023  +  0x000000ab = 0x00f300ce
+0x00400054  0x310800ab  andi $8,$8,0x000000ab 45   	andi	$t0,$t0,0x00ab	# $t0<= 0x00f300ce and 0x000000ab = 0x0000008a
+0x00400058  0x3908ffab  xori $8,$8,0x0000ffab 46   	xori	$t0,$t0,0xffab	# $t0<= 0x0000008a xor 0x0000ffab = 0x0000ff21
+0x0040005c  0x00084100  sll $8,$8,0x00000004  47   	sll		$t0,$t0,4		# $t0<= 0x000ff210 (shifts 4 bits to the left)
+0x00400060  0x00084242  srl $8,$8,0x00000009  48   	srl		$t0,$t0,9		# $t0<= 0x000007f9 (shifts 9 bits to the right)
+0x00400064  0x24120008  addiu $18,$0,0x000000049   	addiu	$s2,$zero,8		# $s2<= 0x00000008
+0x00400068  0x02484004  sllv $8,$8,$18        50   	sllv	$t0,$t0,$s2		
+0x0040006c  0x02484004  sllv $8,$8,$18        52   	sllv	$t0,$t0,$s2		
+0x00400070  0x02484004  sllv $8,$8,$18        54   	sllv	$t0,$t0,$s2		
+0x00400074  0x00084103  sra $8,$8,0x00000004  56   	sra		$t0,$t0,4		
+0x00400078  0x02484007  srav $8,$8,$18        58   	srav	$t0,$t0,$s2		
+0x0040007c  0x02484006  srlv $8,$8,$18        60   	srlv	$t0,$t0,$s2		
+0x00400080  0x3c011001  lui $1,0x00001001     62   	la		$t0,array		
+0x00400084  0x34280000  ori $8,$1,0x00000000       
+0x00400088  0x91090006  lbu $9,0x00000006($8) 64   	lbu		$t1,6($t0)		
+0x0040008c  0x392900ff  xori $9,$9,0x000000ff 67   	xori	$t1,$t1,0xff	# $t1<= 0x00000010, invert the LSB of $t1
+0x00400090  0xa1090006  sb $9,0x00000006($8)  68   	sb		$t1,6($t0)		
+0x00400094  0x24080001  addiu $8,$0,0x0000000171   	addiu	$t0,$zero,0x1	# $t0<= 0x00000001
+0x00400098  0x00084023  subu $8,$0,$8         72   	subu	$t0,$zero,$t0	# $t0<= 0xffffffff
+0x0040009c  0x0501000c  bgez $8,0x0000000c    73   	bgez	$t0,loop	# This instruction must never jump, since here $t0 = -1
+0x004000a0  0x0109582a  slt $11,$8,$9         74   	slt		$t3,$t0,$t1		# $t3<= 0x00000001, since as integers -1 < 10
+0x004000a4  0x0109582b  sltu $11,$8,$9        75   	sltu	$t3,$t0,$t1		# $t3<= 0x00000000, since as naturals (2^32)-1 > 10
+0x004000a8  0x290b0001  slti $11,$8,0x0000000176   	slti	$t3,$t0,0x1		# $t3<= 0x00000001, since as integers -1 < 1
+0x004000ac  0x2d0b0001  sltiu $11,$8,0x000000077   	sltiu	$t3,$t0,0x1		# $t3<= 0x00000000, since as naturals (2^32)-1 > 1
+0x004000b0  0x3c011001  lui $1,0x00001001     82   	la		$t0,array	# puts in $t0 the vector address (0x10010000)
+0x004000b4  0x34280000  ori $8,$1,0x00000000       
+0x004000b8  0x3c011001  lui $1,0x00001001     83   	la		$t1,size	# puts in $t1 the address of the vector size 0x10010020
+0x004000bc  0x34290020  ori $9,$1,0x00000020       
+0x004000c0  0x8d290000  lw $9,0x00000000($9)  84   	lw		$t1,0($t1)	# puts in $t1 the vector size (0x8)
+0x004000c4  0x3c011001  lui $1,0x00001001     85   	la		$t2,const	# puts in $t2 the address of the constant (0x10010024)
+0x004000c8  0x342a0024  ori $10,$1,0x00000024      
+0x004000cc  0x8d4a0000  lw $10,0x00000000($10)86   	lw		$t2,0($t2)	# puts in $t2 the constant (0xFFFFFFFF) (integer -1)
+0x004000d0  0x19200006  blez $9,0x00000006    88   	blez	$t1,end_add	# if/when $t2 becomes 0, end of processing
+0x004000d4  0x8d0b0000  lw $11,0x00000000($8) 89   	lw		$t3,0($t0)	# puts in $t3 the next vector element
+0x004000d8  0x016a5821  addu $11,$11,$10      90   	addu	$t3,$t3,$t2	# adds constant to element and puts it back in $t3
+0x004000dc  0xad0b0000  sw $11,0x00000000($8) 91   	sw		$t3,0($t0)	# updates the value of the element in the vector
+0x004000e0  0x25080004  addiu $8,$8,0x0000000492   	addiu	$t0,$t0,4	# updates the vector pointer. 
+0x004000e4  0x2529ffff  addiu $9,$9,0xffffffff94   	addiu	$t1,$t1,-1	# decrements number of elements to treat in vector
+0x004000e8  0x08100034  j 0x004000d0          95   	j		loop		# proceed with execution
+0x004000ec  0x3c011001  lui $1,0x00001001     100  	li		$sp,0x10012000	# To enable Hw simulation, initialize $sp with an 
+0x004000f0  0x343d2000  ori $29,$1,0x00002000      
+0x004000f4  0x27bdfffc  addiu $29,$29,0xffffff104  	addiu	$sp,$sp,-4	# After $sp is initialized, allocate 4 bytes in stack
+0x004000f8  0xafbf0000  sw $31,0x00000000($29)105  	sw		$ra,0($sp)	# saves return address from whom called this program
+0x004000fc  0x0c100043  jal 0x0040010c        107  	jal		sum_tst		# jumps to the sum_tst subroutine
+0x00400100  0x8fbf0000  lw $31,0x00000000($29)108  	lw		$ra,0($sp)	# after returning from sum_tst, retrieves the return
+0x00400104  0x27bd0004  addiu $29,$29,0x000000110  	addiu	$sp,$sp,4	# destroys stack previously alocated using $sp
+0x00400108  0x03e00008  jr $31                111  end:jr		$ra	# THIS PROGRAM ENDS HERE. Go back to the "SO" ( at 0x00000000)
+0x0040010c  0x3c011001  lui $1,0x00001001     116  	la		$t0,var_a	# takes address of a first variable (0x10010028)
+0x00400110  0x34280028  ori $8,$1,0x00000028       
+0x00400114  0x8d080000  lw $8,0x00000000($8)  117  	lw		$t0,0($t0)	# takes value of var_a and puts it in $t0 (0x000000FF)
+0x00400118  0x3c011001  lui $1,0x00001001     118  	la		$t1,var_b	# takes address of a second variable (0x1001002C)
+0x0040011c  0x3429002c  ori $9,$1,0x0000002c       
+0x00400120  0x8d290000  lw $9,0x00000000($9)  119  	lw		$t1,0($t1)	# takes value of var_b and puts it in $t1 0x00000100
+0x00400124  0x01285021  addu $10,$9,$8        120  	addu	$t2,$t1,$t0	# $t2 <= var_a + var_b (0x000001FF)
+0x00400128  0x27bdfff8  addiu $29,$29,0xffffff121  	addiu	$sp,$sp,-8	# alocate 8-byte stack space. $sp goes to 0x10011FF4
+0x0040012c  0xafbf0004  sw $31,0x00000004($29)122  	sw		$ra,4($sp)	# puts the return address in the stack (0x00400100)
+0x00400130  0xafaa0000  sw $10,0x00000000($29)123  	sw		$t2,0($sp)	# puts the sum result in the stack top (0X000001FF)
+0x00400134  0x3c010040  lui $1,0x00000040     124  	la		$t3,ver_ev	# takes address of ver_ev subroutine (0x0040014C)
+0x00400138  0x342b014c  ori $11,$1,0x0000014c      
+0x0040013c  0x0160f809  jalr $31,$11          125  	jalr	$ra,$t3		# calls ver_ev subroutina which tests if sum is even
+0x00400140  0x8fbf0004  lw $31,0x00000004($29)126  	lw		$ra,4($sp)	# on return, retrieve return address (0x00400100)
+0x00400144  0x27bd0008  addiu $29,$29,0x000000127  	addiu	$sp,$sp,8	# destroys un-needed alocated stack (0x100107FC)
+0x00400148  0x03e00008  jr $31                128  	jr		$ra			# subroutine ends HERE. Return to caller (0x00400100)
+0x0040014c  0x8fab0000  lw $11,0x00000000($29)133  	lw		$t3,0($sp)	# takes data from top of the stack (parameter) 
+0x00400150  0x316b0001  andi $11,$11,0x0000000135  	andi	$t3,$t3,1	# $t3 <= 1 if parameter odd, 0 otherwise (0x00000001)
+0x00400154  0x03e00008  jr $31                136  	jr		$ra			# and returns to 0x00400140
