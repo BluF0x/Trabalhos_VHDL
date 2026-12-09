@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="/home/ise/Desktop/Trabalho 4/Projeto 3/T4_proj3/CPU_tb_isim_beh.wdb" id="1" type="auto">
+         <top_modules>
+            <top_module name="aux_functions" />
+            <top_module name="cpu_tb" />
+            <top_module name="numeric_std" />
+            <top_module name="p_mips_s" />
+            <top_module name="std_logic_1164" />
+            <top_module name="textio" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <WVObjectSize size="44" />
+   <wvobject fp_name="/cpu_tb/dadress" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">dadress[31:0]</obj_property>
+      <obj_property name="ObjectShortName">dadress[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/ddata" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">ddata[31:0]</obj_property>
+      <obj_property name="ObjectShortName">ddata[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/iaddress" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">iaddress[31:0]</obj_property>
+      <obj_property name="ObjectShortName">iaddress[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/idata" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">idata[31:0]</obj_property>
+      <obj_property name="ObjectShortName">idata[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/i_cpu_address" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">i_cpu_address[31:0]</obj_property>
+      <obj_property name="ObjectShortName">i_cpu_address[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/d_cpu_address" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">d_cpu_address[31:0]</obj_property>
+      <obj_property name="ObjectShortName">d_cpu_address[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/data_cpu" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">data_cpu[31:0]</obj_property>
+      <obj_property name="ObjectShortName">data_cpu[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/tb_add" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">tb_add[31:0]</obj_property>
+      <obj_property name="ObjectShortName">tb_add[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/tb_data" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">tb_data[31:0]</obj_property>
+      <obj_property name="ObjectShortName">tb_data[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/dce" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">dce</obj_property>
+      <obj_property name="ObjectShortName">dce</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/dwe" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">dwe</obj_property>
+      <obj_property name="ObjectShortName">dwe</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/doe" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">doe</obj_property>
+      <obj_property name="ObjectShortName">doe</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/ice" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">ice</obj_property>
+      <obj_property name="ObjectShortName">ice</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/iwe" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">iwe</obj_property>
+      <obj_property name="ObjectShortName">iwe</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/ioe" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">ioe</obj_property>
+      <obj_property name="ObjectShortName">ioe</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/ck" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">ck</obj_property>
+      <obj_property name="ObjectShortName">ck</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/rst" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">rst</obj_property>
+      <obj_property name="ObjectShortName">rst</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/rstcpu" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">rstcpu</obj_property>
+      <obj_property name="ObjectShortName">rstcpu</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/go_i" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">go_i</obj_property>
+      <obj_property name="ObjectShortName">go_i</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/go_d" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">go_d</obj_property>
+      <obj_property name="ObjectShortName">go_d</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/ce" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">ce</obj_property>
+      <obj_property name="ObjectShortName">ce</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/rw" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">rw</obj_property>
+      <obj_property name="ObjectShortName">rw</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/bw" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">bw</obj_property>
+      <obj_property name="ObjectShortName">bw</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/suspend" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">suspend</obj_property>
+      <obj_property name="ObjectShortName">suspend</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/suspend_ack" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">suspend_ack</obj_property>
+      <obj_property name="ObjectShortName">suspend_ack</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/ram_sel" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">ram_sel</obj_property>
+      <obj_property name="ObjectShortName">ram_sel</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/ram_bw" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">ram_bw</obj_property>
+      <obj_property name="ObjectShortName">ram_bw</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/cmd_mostra" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">cmd_mostra</obj_property>
+      <obj_property name="ObjectShortName">cmd_mostra</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/cmd_proximo" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">cmd_proximo</obj_property>
+      <obj_property name="ObjectShortName">cmd_proximo</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/cmd_word" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">cmd_word[31:0]</obj_property>
+      <obj_property name="ObjectShortName">cmd_word[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/next_word" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">next_word[31:0]</obj_property>
+      <obj_property name="ObjectShortName">next_word[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/led_chars" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">led_chars[31:0]</obj_property>
+      <obj_property name="ObjectShortName">led_chars[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/mostrador" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">mostrador[31:0]</obj_property>
+      <obj_property name="ObjectShortName">mostrador[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/pair_count" type="other" db_ref_id="1">
+      <obj_property name="ElementShortName">pair_count</obj_property>
+      <obj_property name="ObjectShortName">pair_count</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/cmd_reads" type="other" db_ref_id="1">
+      <obj_property name="ElementShortName">cmd_reads</obj_property>
+      <obj_property name="ObjectShortName">cmd_reads</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/next_reads" type="other" db_ref_id="1">
+      <obj_property name="ElementShortName">next_reads</obj_property>
+      <obj_property name="ObjectShortName">next_reads</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/test_done" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">test_done</obj_property>
+      <obj_property name="ObjectShortName">test_done</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/monitor_error" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">monitor_error</obj_property>
+      <obj_property name="ObjectShortName">monitor_error</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/test_case" type="other" db_ref_id="1">
+      <obj_property name="ElementShortName">test_case</obj_property>
+      <obj_property name="ObjectShortName">test_case</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/addr_cmd" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">addr_cmd[31:0]</obj_property>
+      <obj_property name="ObjectShortName">addr_cmd[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/addr_next" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">addr_next[31:0]</obj_property>
+      <obj_property name="ObjectShortName">addr_next[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/addr_leds" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">addr_leds[31:0]</obj_property>
+      <obj_property name="ObjectShortName">addr_leds[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/addr_disp" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">addr_disp[31:0]</obj_property>
+      <obj_property name="ObjectShortName">addr_disp[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/cpu_tb/expected_count" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">expected_count[0:3]</obj_property>
+      <obj_property name="ObjectShortName">expected_count[0:3]</obj_property>
+   </wvobject>
+</wave_config>

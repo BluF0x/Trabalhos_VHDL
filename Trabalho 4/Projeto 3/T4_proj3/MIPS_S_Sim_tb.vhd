@@ -62,6 +62,9 @@
 --			two sets of memory positions at the same time after the first SW
 --			instruction of the series. To solve this, the data signal was
 --			removed from the sensitivity list of the memory write process. 
+--  T4 / Projeto 3: adaptacao do ambiente de simulacao (08/12/2026).
+--  Modelo comportamental de MMIO + estimulos e verificacoes automaticas.
+--  Adaptacao assistida por ChatGPT. Validacao em ISim ainda necessaria.
 -------------------------------------------------------------------------------
 
 library IEEE;
@@ -130,10 +133,10 @@ package body aux_functions is
 
 		for i in outStrLine'range loop
 			read(localLine, localChar, isString);
-			outStrLine(i) := localChar;
 			if not isString then -- encontrou o fim da linha
 				exit;
-			end if;   
+			end if;
+			outStrLine(i) := localChar;   
 		end loop; 	 
 	end readFileLine;
 end aux_functions;     
@@ -185,12 +188,11 @@ architecture RAM_mem of RAM_mem is
    
 	-- The memory writing process
 	-- Asynchronous write to memory - Little Endian
-	process(ce, we, low_address)-- Modification here in 16/05/2012 for use
+	process(ce, we, tmp_address)-- Modification here in 16/05/2012 for use
 									-- in monocycle MIPS implementations only
 	begin
 		if ce='1' and we='1' then
-			if unsigned(low_address)>=0 
-				and unsigned(low_address)<=MEMORY_LENGTH-3 then
+			if unsigned(tmp_address)<=to_unsigned(MEMORY_LENGTH-3,32) then
 				if bw='0' then -- if it is not byte write, it is word write
 					RAM((to_integer(unsigned(low_address)))+integer(3)) <= data(31 downto 24);
 					RAM((to_integer(unsigned(low_address)))+integer(2)) <= data(23 downto 16);
@@ -202,10 +204,10 @@ architecture RAM_mem of RAM_mem is
 	end process;   
     
 	-- The memory reading process - always reads 32 bits
-	process(ce, oe, low_address)
+	process(ce, oe, tmp_address, RAM)
 	begin
 		if (ce='1' and oe='1' and
-			(to_integer(unsigned(low_address)))>=0 and (to_integer(unsigned(low_address)))<=MEMORY_LENGTH-3) then
+			unsigned(tmp_address)<=to_unsigned(MEMORY_LENGTH-3,32)) then
 				data(31 downto 24) <= RAM(to_integer(unsigned(low_address))+integer(3));
 				data(23 downto 16) <= RAM(to_integer(unsigned(low_address))+integer(2));
 				data(15 downto  8) <= RAM(to_integer(unsigned(low_address))+integer(1));
@@ -246,34 +248,176 @@ architecture cpu_tb of cpu_tb is
 	--	change the name in the line below 
     file ARQ : TEXT open READ_MODE is "char_prog.txt";
 
+    -- Escolha o caso, salve e execute novamente a simulacao:
+    -- 0 = HELLO (impar), 1 = ABCD (par), 2 = vazio, 3 = ASCIIE E9.
+    constant TEST_CASE : integer range 0 to 3 := 0;
+    constant ADDR_CMD  : wires32 := x"FFFF0000";
+    constant ADDR_NEXT : wires32 := x"FFFF0004";
+    constant ADDR_LEDS : wires32 := x"FFFF0008";
+    constant ADDR_DISP : wires32 := x"FFFF000C";
+
+    type word_array is array (0 to 3) of wires32;
+    type pair_array is array (0 to 2) of wires32;
+    type test_matrix is array (0 to 3) of pair_array;
+    type count_array is array (0 to 3) of natural;
+
+    -- Bytes na RAM em little endian. A CPU recebe o primeiro byte em [7:0].
+    constant TEXT_WORD0 : word_array := (x"4C4C4548", x"44434241", x"44434200", x"000000E9");
+    constant TEXT_WORD1 : word_array := (x"0000004F", others => x"00000000");
+    constant EXPECTED_PAIRS : test_matrix := (
+        (x"00004845", x"00004C4C", x"00004F00"),
+        (x"00004142", x"00004344", x"00000000"),
+        (others => x"00000000"),
+        (x"0000E900", x"00000000", x"00000000"));
+    constant EXPECTED_FLAGS : test_matrix := (
+        (x"00000003", x"00000003", x"00000001"),
+        (x"00000003", x"00000003", x"00000000"),
+        (others => x"00000000"),
+        (x"00000001", x"00000000", x"00000000"));
+    constant EXPECTED_COUNT : count_array := (3, 3, 1, 1);
+
+    -- Sinais observaveis no ISim (comando, proximo, LEDs, mostrador).
+    signal ram_sel, ram_bw : std_logic;
+    signal cmd_mostra, cmd_proximo : std_logic := '0';
+    signal cmd_word, next_word : wires32;
+    signal led_chars, mostrador : wires32 := (others => '0');
+    signal pair_count, cmd_reads, next_reads : natural := 0;
+    signal test_done : std_logic := '0';
+    signal monitor_error : std_logic := '0';
+
+
 begin
            
     Data_mem:  entity work.RAM_mem 
 				generic map(START_ADDRESS => x"10010000", 
 							MEMORY_LENGTH => 32768)	-- New in 05/06/2026 32K+1bytes
 				port map (ce=>Dce, we=>Dwe, oe=>Doe, 
-							bw=>bw, address=>Dadress, data=>Ddata);
+							bw=>ram_bw, address=>Dadress, data=>Ddata);
 
     Instr_mem: entity work.RAM_mem 
                generic map(START_ADDRESS => x"00400000")
                port map (ce=>Ice, we=>Iwe, oe=>Ioe,
 							bw=>'0', address=>Iaddress, data=>Idata);
 
-    -- Signals and glue logic to adapt the Data Memory
-	--	to the MIPS_S interface
-	---------------------------------------------------------------------------
-    Dce <= '1' when (ce='1' and rstCPU/='1') or go_d='1'	else '0'; 
-	-- Bug corrected here in 16/05/2012
-    Doe <= '1' when (ce='1' and rw='1')						else '0';       
-    Dwe <= '1' when (ce='1' and rw='0') or go_d='1'			else '0';    
+    -- Separar memoria de dados e MMIO: nao permitir que FFFFxxxx
+    -- seja interpretado como endereco da RAM 1001xxxx.
+    -- A RAM de dados possui 32 KiB a partir de 10010000.
+    ram_sel <= '1' when d_cpu_address(31 downto 16)=x"1001"
+                        and d_cpu_address(15)='0' else '0';
+    Dce <= '1' when go_d='1' or
+                    (rstCPU='0' and ce='1' and ram_sel='1') else '0';
+    Doe <= '1' when rstCPU='0' and ce='1' and rw='1'
+                    and ram_sel='1' else '0';
+    Dwe <= '1' when go_d='1' or (rstCPU='0' and ce='1'
+                    and rw='0' and ram_sel='1') else '0';
+    ram_bw <= '0' when rstCPU='1' else bw;
+    Dadress <= tb_add when rstCPU='1' else d_cpu_address;
+    Ddata <= tb_data when rstCPU='1' else
+             data_cpu when ce='1' and rw='0' and ram_sel='1'
+             else (others=>'Z');
 
-    Dadress <= tb_add  when rstCPU='1' else d_cpu_address;
-    Ddata   <= tb_data when rstCPU='1' 
-				else data_cpu when (ce='1' and rw='0') 
-				else (others=>'Z'); 
-    
-    data_cpu <= Ddata when (ce='1' and rw='1') else (others=>'Z');
-    
+    -- Leitura MMIO: registradores de pedido independentes da RAM.
+    -- Os pedidos ficam ativos ate o software enviar o par solicitado.
+    cmd_word <= (0 => cmd_mostra, others => '0');
+    next_word <= (0 => cmd_proximo, others => '0');
+    data_cpu <= Ddata when rstCPU='0' and ce='1' and rw='1'
+                         and ram_sel='1' else
+                cmd_word
+                    when rstCPU='0' and ce='1' and rw='1'
+                         and d_cpu_address=ADDR_CMD else
+                next_word
+                    when rstCPU='0' and ce='1' and rw='1'
+                         and d_cpu_address=ADDR_NEXT else
+                (others=>'Z');
+
+    -- O MIPS_S altera seus estados na borda de subida. A borda de
+    -- descida observa ce/rw/endereco/dados estabilizados no ciclo Sst/Sld.
+    -- O modelo registra as escritas para comparacao e para as formas de onda.
+    peripheral_monitor: process(ck)
+        variable flags_pending : boolean := false;
+    begin
+        if falling_edge(ck) then
+            if rstCPU='0' and ce='1' then
+                if rw='1' then
+                    if d_cpu_address=ADDR_CMD then
+                        cmd_reads <= cmd_reads+1;
+                    elsif d_cpu_address=ADDR_NEXT then
+                        next_reads <= next_reads+1;
+                    end if;
+                elsif rw='0' then
+                    if d_cpu_address=ADDR_LEDS then
+                        if flags_pending or bw/='0' or
+                           (data_cpu/=x"00000000" and data_cpu/=x"00000001" and data_cpu/=x"00000003") then
+                            monitor_error <= '1';
+                            assert false report "FAIL: escrita de validade invalida" severity failure;
+                        end if;
+                        led_chars <= data_cpu;
+                        flags_pending := true;
+                    elsif d_cpu_address=ADDR_DISP then
+                        if not flags_pending or bw/='0' or
+                           (cmd_mostra/='1' and cmd_proximo/='1') then
+                            monitor_error <= '1';
+                            assert false report "FAIL: par sem validade ou sem pedido" severity failure;
+                        end if;
+                        mostrador <= data_cpu;
+                        pair_count <= pair_count+1;
+                        flags_pending := false;
+                    end if;
+                end if;
+            end if;
+        end if;
+    end process;
+
+    -- Estimulos: texto carregado antes de liberar reset; usuario solicita
+    -- Mostrar Texto e, apos cada par completo, solicita Proximo Par.
+    -- Cada pedido e retirado somente apos a escrita no mostrador.
+    user_stimulus: process
+        variable previous_reads : natural;
+        variable checks_ok : boolean := true;
+        procedure check(condition : in boolean; msg : in string) is
+        begin
+            if not condition then
+                checks_ok := false;
+                assert false report "FAIL: " & msg severity failure;
+            end if;
+        end procedure;
+    begin
+        wait until rstCPU='0';
+        wait for 2 us;
+        check(pair_count=0 and cmd_reads>0, "CPU nao espera Mostrar Texto corretamente");
+        for p in 0 to EXPECTED_COUNT(TEST_CASE)-1 loop
+            if p=0 then
+                cmd_mostra <= '1';
+            else
+                cmd_proximo <= '1';
+            end if;
+            wait until pair_count=p+1 for 5 us;
+            check(pair_count=p+1, "timeout aguardando par " & integer'image(p+1));
+            check(mostrador=EXPECTED_PAIRS(TEST_CASE)(p), "par incorreto " & integer'image(p+1));
+            check(led_chars=EXPECTED_FLAGS(TEST_CASE)(p), "validade incorreta " & integer'image(p+1));
+            cmd_mostra <= '0';
+            cmd_proximo <= '0';
+            previous_reads := next_reads;
+            if p=EXPECTED_COUNT(TEST_CASE)-1 then
+                previous_reads := cmd_reads;
+            end if;
+            wait for 1 us;
+            check(pair_count=p+1, "software avancou sem novo pedido");
+            if p=EXPECTED_COUNT(TEST_CASE)-1 then
+                check(cmd_reads>previous_reads, "CPU nao retornou a espera de Mostrar Texto apos NULL");
+            else
+                check(next_reads>previous_reads, "CPU nao aguarda Proximo Par");
+            end if;
+        end loop;
+        if checks_ok and monitor_error='0' then
+            test_done <= '1';
+            report "PASS: Projeto 3, caso " & integer'image(TEST_CASE) severity note;
+        else
+            assert false report "FAIL: Projeto 3" severity failure;
+        end if;
+        wait;
+    end process;
+
     -- Signals and glue logic to adapt the Instruction Memory
 	--	to the MIPS_S interface
 	---------------------------------------------------------------------------
@@ -385,11 +529,10 @@ begin
 								-- 	in the Data Memory.
 							end if; 
 							wait for 0.1 ns;
-							tb_add <= std_logic_vector(unsigned(tb_add) + integer(4)); 
-							-- OK, it is possible to read more than
-							-- 	one pair (address,data) per line!
-							go_i <= '0';
-							go_d <= '0'; 
+                            go_i <= '0';
+                            go_d <= '0';
+                            wait for 0.1 ns;
+                            tb_add <= std_logic_vector(unsigned(tb_add) + integer(4)); 
 
 							address_flag := 2;    
 							-- Signas that the address was already read.
@@ -406,6 +549,23 @@ begin
 			end if;
         end loop; 	-- When here, reached the end of the file containing 
 					-- instructions and data
+
+        -- Simula o texto que o periferico teria colocado na RAM.
+        -- Os enderecos MMIO e instrucoes do dump permanecem inalterados.
+        tb_add <= x"10010000";
+        tb_data <= TEXT_WORD0(TEST_CASE);
+        wait for 1 ns;
+        go_d <= '1';
+        wait for 1 ns;
+        go_d <= '0';
+        wait for 1 ns;
+        tb_add <= x"10010004";
+        tb_data <= TEXT_WORD1(TEST_CASE);
+        wait for 1 ns;
+        go_d <= '1';
+        wait for 1 ns;
+        go_d <= '0';
+        wait for 1 ns;
 
 		rstCPU <= '0' after 2 ns;   -- Free MIPS_S to execute the program.
 		wait for 4 ns;              -- Wait a little time before awaiting 
