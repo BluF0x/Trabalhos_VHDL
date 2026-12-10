@@ -3,7 +3,7 @@
    <wave_state>
    </wave_state>
    <db_ref_list>
-      <db_ref path="/home/ise/Desktop/Trabalho 4/Projeto 3/T4_proj3/CPU_tb_isim_beh.wdb" id="1" type="auto">
+      <db_ref path="/home/ise/Desktop/T4_proj3/CPU_tb_isim_beh.wdb" id="1" type="auto">
          <top_modules>
             <top_module name="aux_functions" />
             <top_module name="cpu_tb" />
