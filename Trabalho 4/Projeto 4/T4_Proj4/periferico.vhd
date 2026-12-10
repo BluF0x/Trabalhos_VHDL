@@ -22,7 +22,7 @@ use IEEE.STD_LOGIC_1164.ALL;
 
 -- Uncomment the following library declaration if using
 -- arithmetic functions with Signed or Unsigned values
---use IEEE.NUMERIC_STD.ALL;
+use IEEE.NUMERIC_STD.ALL;
 
 -- Uncomment the following library declaration if instantiating
 -- any Xilinx primitives in this code.
@@ -48,38 +48,41 @@ entity periferico is
 end periferico;
 
 architecture Behavioral of periferico is
-    constant START_ADDR : unsigned integer := "0x10010000";
+    constant START_ADDR : unsigned(31 downto 0) := x"10010000";
 
-    -- Flip Flops
-    prox_ff_d, prox_ff_q, prox_ff_en : std_logic;
-    cmd_ff_d, cmd_ff_q, cmd_ff_en : std_logic;
-    char1_ff_d, char_1_ff_q : std_logic;
-    char2_ff_d, char_1_ff_q : std_logic;
+        -- Flip Flops
+    signal prox_ff_d, prox_ff_q, prox_ff_en : std_logic;
+    signal cmd_ff_d, cmd_ff_q, cmd_ff_en : std_logic;
+    signal char1_ff_d, char1_ff_q : std_logic;
+    signal char2_ff_d, char2_ff_q : std_logic;
 
     --Sinais da maquina de estado
-    prox_s, cmd_prox: std_logic;
-    ctrl_dspl : std_logic;
-    char_ff_en : std_logic;
+    signal prox_s, cmd_prox: std_logic;
+    signal ctrl_dspl : std_logic;
+    signal char_ff_en : std_logic;
 
     --Registradores
-    txt_end_en, txt_end_q, txt_end_d : std_logic;
-    current_address : unsigned integer;
-    dspl_reg_en, dspl_reg_q, dspl_reg_d : std_logic;
+    signal txt_end_en : std_logic;
+    signal txt_end_q, txt_end_d : std_logic_vector(31 downto 0);
+    signal current_address : unsigned(31 downto 0);
+    signal dspl_reg_en : std_logic;
+    signal dspl_reg_q, dspl_reg_d : std_logic_vector(15 downto 0);
 
-    mux_cmd_prox, mostra_cmd : std_logic;
-    mux_cmd_mostra, cmd_prox_out, chaves_filtro : std_logic_vector(31 downto 0);
+    signal mux_cmd_prox, mostra_cmd : std_logic;
+    signal mux_cmd_mostra, cmd_prox_out, chaves_filtro : std_logic_vector(31 downto 0);
 
-    d3, d2, d1, d0 : std_logic_vector(6 downto 0);
+    signal d3, d2, d1, d0 : std_logic_vector(5 downto 0);
+	 
 begin
 
-    d1: entity work.debounce port map(
+    deb_entra: entity work.debounce port map(
         clock=> clock,
         reset=> reset,
         key=> entra,
         debkey=> cmd_ff_en
     );
 
-    d2: entity work.debounce port map(
+    deb_proximo: entity work.debounce port map(
         clock=> clock,
         reset=> reset,
         key=> proximo,
@@ -90,7 +93,7 @@ begin
         clock => clock,
         reset => reset, 
         enable => cmd_ff_en,
-        d => cmd_ff_d
+        d => cmd_ff_d,
         q => cmd_ff_q
     );
 
@@ -99,7 +102,7 @@ begin
         reset => reset, 
         enable => prox_ff_en,
         d => prox_ff_d,
-        q => cmd_ff_q
+        q => prox_ff_q
     );
 
     char1_ff: entity work.d_flipflop port map(
@@ -119,26 +122,26 @@ begin
     );
 
     txt_end_reg: entity work.nbit_register 
-    generic map (N => 32);
+    generic map (N => 32)
     port map(
         clock => clock,
         reset => '0',  -- Reset carrega o valor padrão 0x10010000
-        enable => txt_end_en
+        enable => txt_end_en,
         d => txt_end_d,
         q => txt_end_q
     );
 
     dspl_reg: entity work.nbit_register
-    generic map (N=> 16);
+    generic map (N=> 16)
     port map(
         clock => clock,
         reset => reset,
-        enable => dspl_reg_en
+        enable => dspl_reg_en,
         d => dspl_reg_d,
         q => dspl_reg_q
-    );
+    ); 
 
-    dspl_driver: entity work.display_driver
+    dspl_driver: entity work.dspl_drv
     port map(
         clock => clock,
         reset => reset, 
@@ -150,15 +153,15 @@ begin
         an => an
     );
         
-    chaves_filtro => ((7 downto 0) => chaves, others => '0');
+    chaves_filtro <= x"000000" & chaves;
 
     --Mux
     mux_cmd_prox <= prox_ff_q when cmd_prox = '1' else cmd_ff_q;
     cmd_prox_out <= (0 => cmd_prox, others => '0');
-    mux_cmd_mostra <= chaves_filtro when cmd_mostra = '1' else cmd_prox_out;
+    mux_cmd_mostra <= chaves_filtro when mostra_cmd = '1' else cmd_prox_out;
 
     --DISPLAY 
-    dspl_reg_d <= ((15 downto 0) => data_out_CPU, others => '0'); 
+    dspl_reg_d <= data_out_CPU(15 downto 0);
 
     d3 <= '1' & dspl_reg_q(15 downto 12) & '0' when ctrl_dspl = '1' else "110001";
     d2 <= '1' & dspl_reg_q(11 downto 8) & '1' when ctrl_dspl = '1' else "110001";
@@ -170,9 +173,9 @@ begin
     char2_ff_d <= data_out_CPU(0);
     
     --End. periférico
-    d_address_perif <= txt_end_q when txt_end_en else mmio_addr;
+    d_address_perif <= txt_end_q when txt_end_en = '1' else mmio_addr;
 
-    txt_end_d <= current_address;
+    txt_end_d <= std_logic_vector(current_address);
 
     txt_end_inc: process(clock)
     begin

@@ -54,8 +54,8 @@ entity fsm is
         
         --CPU
         suspend_ack : in std_logic;
-        suspend : out std_logic
-        ce_per, rw_per, ce_per : out std_logic;
+        suspend : out std_logic;
+        ce_per, rw_per, bw_per : out std_logic
     );
 end fsm;
 
@@ -73,13 +73,14 @@ architecture Behavioral of fsm is
     --Mostra Texto
     START_READ,
     WAIT_TEXT_CPU,
+	 DISPLAY_CHARS,
     WAIT_FOR_USER
     );
 
-    constant CMD_MOSTRA_TXT := "0xFFFF0000";
-    constant PROX_PAR_CHAR := "0xFFFF0004";
-    constant LED_CHAR := "0xFFFF0008";
-    constant MOSTRADOR := "0xFFFF000C";
+    constant CMD_MOSTRA_TXT : std_logic_vector(31 downto 0) := x"FFFF0000";
+    constant PROX_PAR_CHAR : std_logic_vector(31 downto 0) := x"FFFF0004";
+    constant LED_CHAR : std_logic_vector(31 downto 0) := x"FFFF0008";
+    constant MOSTRADOR : std_logic_vector(31 downto 0) := x"FFFF000C";
 
     signal pst, nst : STATE;
 begin
@@ -93,12 +94,12 @@ begin
         end if;
     end process;
 
-    comb: process (pst)
+    comb: process (pst, entra, proximo, chaves, suspend_ack)
     begin 
         nst <= pst;
         dspl_en <= '0';
-        cmd_ovr <= '0';
-        prox_ovr <= '0';
+		  cmd_mux <= '0';
+        prox_mux <= '0';
         addr_reset <= '0';
         ctr_dspl <= '0';
         led_en <= '0';
@@ -113,13 +114,13 @@ begin
 
         case pst is 
             when INIT =>
-                addr_reste <= '1';
+                addr_reset <= '1';
                 nst <= CMD_IN;
 
             when CMD_IN =>
-                cmd_mux => '1'; 
-                cmd_prox => '0';
-                mostra_cmd => '1';
+                cmd_mux <= '1'; 
+                cmd_prox <= '0';
+                mostra_cmd <= '1';
                 if entra = '1' then
                     if chaves(0) = '1' then
                         nst <= SUSPEND_CPU;
@@ -161,7 +162,7 @@ begin
                 
             
             when RESUME_CPU =>
-                suspend => '0';
+                suspend <= '0';
                 if suspend_ack = '0' then
                     nst <= START_READ;
                 end if;
