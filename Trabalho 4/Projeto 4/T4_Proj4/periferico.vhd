@@ -36,9 +36,11 @@ entity periferico is
     ce_CPU, rw_CPU, bw_CPU : in std_logic;
     suspend_ack : in std_logic;
     data_out_CPU, d_address_CPU : in std_logic_vector(31 downto 0);
-    txt_end_reset : in std_logic;
-    mmio_addr : in std_logic_vector(31 downto 0);
-    ce_perif, rw_perif, bw_perif : out std_logic;
+    
+	 txt_end_reset : in std_logic;
+    txt_end_en : in std_logic;
+    
+	 ce_perif, rw_perif, bw_perif : out std_logic;
     d_address_perif, data_out_perif : out std_logic_vector(31 downto 0);
     suspend : out std_logic;
     LED1, LED0 : out std_logic;
@@ -62,8 +64,7 @@ architecture Behavioral of periferico is
     signal char_ff_en : std_logic;
 
     --Registradores
-    signal txt_end_en : std_logic;
-    signal txt_end_q, txt_end_d : std_logic_vector(31 downto 0);
+
     signal current_address : unsigned(31 downto 0);
     signal dspl_reg_en : std_logic;
     signal dspl_reg_q, dspl_reg_d : std_logic_vector(15 downto 0);
@@ -121,15 +122,15 @@ begin
         q => char2_ff_q
     );
 
-    txt_end_reg: entity work.nbit_register 
-    generic map (N => 32)
-    port map(
-        clock => clock,
-        reset => '0',  -- Reset carrega o valor padrão 0x10010000
-        enable => txt_end_en,
-        d => txt_end_d,
-        q => txt_end_q
-    );
+--    txt_end_reg: entity work.nbit_register 
+--    generic map (N => 32)
+--    port map(
+--        clock => clock,
+--        reset => '0',  -- Reset carrega o valor padrão 0x10010000
+--        enable => txt_end_en,
+--        d => txt_end_d,
+--        q => txt_end_q
+--    );
 
     dspl_reg: entity work.nbit_register
     generic map (N=> 16)
@@ -157,32 +158,30 @@ begin
 
     --Mux
     mux_cmd_prox <= prox_ff_q when cmd_prox = '1' else cmd_ff_q;
-    cmd_prox_out <= (0 => cmd_prox, others => '0');
+    cmd_prox_out <= (0 => mux_cmd_prox, others => '0');
     mux_cmd_mostra <= chaves_filtro when mostra_cmd = '1' else cmd_prox_out;
 
     --DISPLAY 
     dspl_reg_d <= data_out_CPU(15 downto 0);
 
-    d3 <= '1' & dspl_reg_q(15 downto 12) & '0' when ctrl_dspl = '1' else "110001";
-    d2 <= '1' & dspl_reg_q(11 downto 8) & '1' when ctrl_dspl = '1' else "110001";
-    d1 <= '1' & dspl_reg_q(7 downto 4) & '0' when ctrl_dspl = '1' else "110001";
-    d0 <= '1' & dspl_reg_q(3 downto 0) & '0' when ctrl_dspl = '1' else "110001";
+    d3 <= '1' & dspl_reg_q(15 downto 12) & '0' when ctrl_dspl = '1' else "110000";
+    d2 <= '1' & dspl_reg_q(11 downto 8) & '1' when ctrl_dspl = '1' else "110000";
+    d1 <= '1' & dspl_reg_q(7 downto 4) & '0' when ctrl_dspl = '1' else "110000";
+    d0 <= '1' & dspl_reg_q(3 downto 0) & '0' when ctrl_dspl = '1' else "110000";
 
     --LEDS
     char1_ff_d <= data_out_CPU(1);
     char2_ff_d <= data_out_CPU(0);
     
-    --End. periférico
-    d_address_perif <= txt_end_q when txt_end_en = '1' else mmio_addr;
-
-    txt_end_d <= std_logic_vector(current_address);
+       --End. periférico
+    d_address_perif <= std_logic_vector(current_address);
 
     txt_end_inc: process(clock)
     begin
         if clock'event and clock='1' then
             if reset='1' or txt_end_reset='1' then 
                 current_address <= START_ADDR;
-            elsif enable='1' then
+            elsif txt_end_en='1' then
                 current_address <= current_address + 1;
             end if;
         end if;
