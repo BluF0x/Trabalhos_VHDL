@@ -6,14 +6,20 @@
       <db_ref path="/home/ise/Desktop/T4_Proj4/periferico_tb_isim_beh.wdb" id="1" type="auto">
          <top_modules>
             <top_module name="numeric_std" />
+            <top_module name="p_mips_s" />
             <top_module name="periferico_tb" />
             <top_module name="std_logic_1164" />
             <top_module name="std_logic_arith" />
             <top_module name="std_logic_unsigned" />
+            <top_module name="textio" />
+            <top_module name="vcomponents" />
+            <top_module name="vital_primitives" />
+            <top_module name="vital_timing" />
+            <top_module name="vpkg" />
          </top_modules>
       </db_ref>
    </db_ref_list>
-   <WVObjectSize size="25" />
+   <WVObjectSize size="14" />
    <wvobject fp_name="/periferico_tb/clock" type="logic" db_ref_id="1">
       <obj_property name="ElementShortName">clock</obj_property>
       <obj_property name="ObjectShortName">clock</obj_property>
@@ -34,46 +40,6 @@
       <obj_property name="ElementShortName">chaves[7:0]</obj_property>
       <obj_property name="ObjectShortName">chaves[7:0]</obj_property>
    </wvobject>
-   <wvobject fp_name="/periferico_tb/ce_cpu" type="logic" db_ref_id="1">
-      <obj_property name="ElementShortName">ce_cpu</obj_property>
-      <obj_property name="ObjectShortName">ce_cpu</obj_property>
-   </wvobject>
-   <wvobject fp_name="/periferico_tb/rw_cpu" type="logic" db_ref_id="1">
-      <obj_property name="ElementShortName">rw_cpu</obj_property>
-      <obj_property name="ObjectShortName">rw_cpu</obj_property>
-   </wvobject>
-   <wvobject fp_name="/periferico_tb/bw_cpu" type="logic" db_ref_id="1">
-      <obj_property name="ElementShortName">bw_cpu</obj_property>
-      <obj_property name="ObjectShortName">bw_cpu</obj_property>
-   </wvobject>
-   <wvobject fp_name="/periferico_tb/suspend_ack" type="logic" db_ref_id="1">
-      <obj_property name="ElementShortName">suspend_ack</obj_property>
-      <obj_property name="ObjectShortName">suspend_ack</obj_property>
-   </wvobject>
-   <wvobject fp_name="/periferico_tb/data_out_cpu" type="array" db_ref_id="1">
-      <obj_property name="ElementShortName">data_out_cpu[31:0]</obj_property>
-      <obj_property name="ObjectShortName">data_out_cpu[31:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/periferico_tb/d_address_cpu" type="array" db_ref_id="1">
-      <obj_property name="ElementShortName">d_address_cpu[31:0]</obj_property>
-      <obj_property name="ObjectShortName">d_address_cpu[31:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/periferico_tb/ce_perif" type="logic" db_ref_id="1">
-      <obj_property name="ElementShortName">ce_perif</obj_property>
-      <obj_property name="ObjectShortName">ce_perif</obj_property>
-   </wvobject>
-   <wvobject fp_name="/periferico_tb/rw_perif" type="logic" db_ref_id="1">
-      <obj_property name="ElementShortName">rw_perif</obj_property>
-      <obj_property name="ObjectShortName">rw_perif</obj_property>
-   </wvobject>
-   <wvobject fp_name="/periferico_tb/bw_perif" type="logic" db_ref_id="1">
-      <obj_property name="ElementShortName">bw_perif</obj_property>
-      <obj_property name="ObjectShortName">bw_perif</obj_property>
-   </wvobject>
-   <wvobject fp_name="/periferico_tb/suspend" type="logic" db_ref_id="1">
-      <obj_property name="ElementShortName">suspend</obj_property>
-      <obj_property name="ObjectShortName">suspend</obj_property>
-   </wvobject>
    <wvobject fp_name="/periferico_tb/led1" type="logic" db_ref_id="1">
       <obj_property name="ElementShortName">led1</obj_property>
       <obj_property name="ObjectShortName">led1</obj_property>
@@ -81,14 +47,6 @@
    <wvobject fp_name="/periferico_tb/led0" type="logic" db_ref_id="1">
       <obj_property name="ElementShortName">led0</obj_property>
       <obj_property name="ObjectShortName">led0</obj_property>
-   </wvobject>
-   <wvobject fp_name="/periferico_tb/d_address_perif" type="array" db_ref_id="1">
-      <obj_property name="ElementShortName">d_address_perif[31:0]</obj_property>
-      <obj_property name="ObjectShortName">d_address_perif[31:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/periferico_tb/data_out_perif" type="array" db_ref_id="1">
-      <obj_property name="ElementShortName">data_out_perif[31:0]</obj_property>
-      <obj_property name="ObjectShortName">data_out_perif[31:0]</obj_property>
    </wvobject>
    <wvobject fp_name="/periferico_tb/dec_ddp" type="array" db_ref_id="1">
       <obj_property name="ElementShortName">dec_ddp[7:0]</obj_property>
@@ -98,20 +56,24 @@
       <obj_property name="ElementShortName">an[3:0]</obj_property>
       <obj_property name="ObjectShortName">an[3:0]</obj_property>
    </wvobject>
-   <wvobject fp_name="/periferico_tb/ram" type="array" db_ref_id="1">
-      <obj_property name="ElementShortName">ram[0:255]</obj_property>
-      <obj_property name="ObjectShortName">ram[0:255]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/periferico_tb/writes" type="other" db_ref_id="1">
-      <obj_property name="ElementShortName">writes</obj_property>
-      <obj_property name="ObjectShortName">writes</obj_property>
-   </wvobject>
    <wvobject fp_name="/periferico_tb/test_done" type="logic" db_ref_id="1">
       <obj_property name="ElementShortName">test_done</obj_property>
       <obj_property name="ObjectShortName">test_done</obj_property>
    </wvobject>
-   <wvobject fp_name="/periferico_tb/check_scan" type="other" db_ref_id="1">
-      <obj_property name="ElementShortName">check_scan</obj_property>
-      <obj_property name="ObjectShortName">check_scan</obj_property>
+   <wvobject fp_name="/periferico_tb/test_stage" type="other" db_ref_id="1">
+      <obj_property name="ElementShortName">test_stage</obj_property>
+      <obj_property name="ObjectShortName">test_stage</obj_property>
+   </wvobject>
+   <wvobject fp_name="/periferico_tb/test_case" type="other" db_ref_id="1">
+      <obj_property name="ElementShortName">test_case</obj_property>
+      <obj_property name="ObjectShortName">test_case</obj_property>
+   </wvobject>
+   <wvobject fp_name="/periferico_tb/button_recovery" type="other" db_ref_id="1">
+      <obj_property name="ElementShortName">button_recovery</obj_property>
+      <obj_property name="ObjectShortName">button_recovery</obj_property>
+   </wvobject>
+   <wvobject fp_name="/periferico_tb/clk_period" type="other" db_ref_id="1">
+      <obj_property name="ElementShortName">clk_period</obj_property>
+      <obj_property name="ObjectShortName">clk_period</obj_property>
    </wvobject>
 </wave_config>
