@@ -51,6 +51,10 @@ architecture Behavioral of perif_top is
     signal ctrl_dspl_int, led_en_int, dspl_en_int : std_logic;
     signal cmd_mux_int, prox_mux_int, addr_reset_int : std_logic;
     signal mostra_cmd_int, cmd_prox_int : std_logic;
+    signal cmd_pending_int, prox_pending_int : std_logic;
+    signal cmd_read_int, prox_read_int : std_logic;
+    signal cmd_switches_int : std_logic_vector(7 downto 0);
+	 
     signal txt_end_reset_int, txt_end_en_int : std_logic;
     signal suspend_fsm_int, ce_per_fsm_int, rw_per_fsm_int, bw_per_fsm_int : std_logic;
     signal data_out_int : std_logic_vector(31 downto 0);
@@ -114,6 +118,11 @@ begin
         addr_reset => addr_reset_int,
         mostra_cmd => mostra_cmd_int,
         cmd_prox => cmd_prox_int,
+        cmd_pending => cmd_pending_int,
+        prox_pending => prox_pending_int,
+        cmd_switches_in => cmd_switches_int,
+        cmd_read => cmd_read_int,
+        prox_read => prox_read_int,
         txt_end_reset => txt_end_reset_int,
         txt_end_en => txt_end_en_int,
         suspend_ack => suspend_ack_int,
@@ -149,9 +158,14 @@ begin
         char_ff_en => led_en_int,
         dspl_reg_en => dspl_en_int,
         mostra_cmd => mostra_cmd_int,
-                cmd_prox => cmd_prox_int,
+        cmd_prox => cmd_prox_int,
         cmd_mux => cmd_mux_int,
         prox_mux => prox_mux_int,
+        cmd_read => cmd_read_int,
+        prox_read => prox_read_int,
+        cmd_pending => cmd_pending_int,
+        prox_pending => prox_pending_int,
+        cmd_switches_out => cmd_switches_int,
         ce_perif => open,
         rw_perif => open,
         bw_perif => open,

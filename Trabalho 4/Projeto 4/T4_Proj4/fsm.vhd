@@ -44,6 +44,9 @@ entity fsm is
         addr_reset : out std_logic;
         mostra_cmd : out std_logic; -- 1: botões | 0: chaves
         cmd_prox : out std_logic;
+		  cmd_pending, prox_pending : in std_logic;
+        cmd_switches_in : in std_logic_vector(7 downto 0);
+        cmd_read, prox_read : out std_logic;
 
         --End. do texto e CPU
         txt_end_reset : out std_logic; 
@@ -92,30 +95,37 @@ architecture Behavioral of fsm is
     signal pst, nst : STATE;
 begin
 
-    write_led_req <= '1' when 
-        d_address_CPU = LED_CHAR and 
-        ce_CPU = '1' and 
-        rw_CPU = '0' and 
+        write_led_req <= '1' when
+        suspend_ack = '0' and
+        d_address_CPU = LED_CHAR and
+        ce_CPU = '1' and
+        rw_CPU = '0' and
         bw_CPU = '0' else '0';
-    
+
     write_char <= '1' when
-        d_address_CPU = MOSTRADOR and 
-        ce_CPU = '1' and 
-        rw_CPU = '0' and 
+        suspend_ack = '0' and
+        d_address_CPU = MOSTRADOR and
+        ce_CPU = '1' and
+        rw_CPU = '0' and
         bw_CPU = '0' else '0';
-    
+
     read_nex_char_req <= '1' when
-        d_address_CPU = PROX_PAR_CHAR and 
-        ce_CPU = '1' and 
-        rw_CPU = '1' and 
+        suspend_ack = '0' and
+        d_address_CPU = PROX_PAR_CHAR and
+        ce_CPU = '1' and
+        rw_CPU = '1' and
         bw_CPU = '0' else '0';
 
-    espera_cmd <= '1' when 
-        d_address_CPU = CMD_MOSTRA_TXT and 
-        ce_CPU = '1' and 
-        rw_CPU = '1' and 
+    espera_cmd <= '1' when
+        suspend_ack = '0' and
+        d_address_CPU = CMD_MOSTRA_TXT and
+        ce_CPU = '1' and
+        rw_CPU = '1' and
         bw_CPU = '0' else '0';
-
+		  
+	    -- Controle de leitura dos pedidos MMIO
+    cmd_read <= espera_cmd;
+    prox_read <= read_nex_char_req;
     ctrl: process (clock, reset)
     begin 
         if reset='1' then
@@ -125,8 +135,10 @@ begin
         end if;
     end process;
 
-        comb: process (pst, entra, proximo, chaves, suspend_ack,
-                   write_led_req, write_char, read_nex_char_req, espera_cmd)
+    comb: process (pst, entra, proximo, chaves, suspend_ack,
+                   write_led_req, write_char, read_nex_char_req,
+                   espera_cmd, cmd_pending, prox_pending,
+                   cmd_switches_in)
     begin 
         nst <= pst;
         dspl_en <= '0';
@@ -148,6 +160,23 @@ begin
 		  
 		  data_out <= (others => '0');
         mmio_addr <= (others => '0');
+		  
+        -- Seleciona a FSM para responder aos acessos MMIO.
+        if espera_cmd = '1' then
+            d_out_mux <= '1';
+            d_addr_mux <= '1';
+            mmio_addr <= CMD_MOSTRA_TXT;
+
+            if cmd_pending = '1' then
+                data_out <= x"000000" & cmd_switches_in;
+            end if;
+
+        elsif read_nex_char_req = '1' then
+            d_out_mux <= '1';
+            d_addr_mux <= '1';
+            mmio_addr <= PROX_PAR_CHAR;
+            data_out <= (0 => prox_pending, others => '0');
+        end if;
 
         case pst is 
             when INIT =>
@@ -180,6 +209,7 @@ begin
                 bw_per <= '1';
                 rw_per <= '0';
                 d_out_mux <= '1';
+				    data_out <= (others => '0');
                 d_addr_mux <= '1';
                 mmio_addr <= CMD_MOSTRA_TXT;
 
