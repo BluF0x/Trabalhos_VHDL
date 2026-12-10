@@ -13,12 +13,14 @@
 #
 # MAPA DE MEMORIA E INTERFACE (enderecos de 32 bits)
 # 0x10010000 - 0x100100FF : buffer de texto (256 bytes)
-# 0xFFFF0000 : Mostra Texto  | leitura CPU | 0 = espera, 1 = pedido
+# 0xFFFF0000 : Mostra Texto  | leitura CPU | bit 0: 0 = espera, 1 = pedido
 # 0xFFFF0004 : Proximo Par   | leitura CPU | 0 = espera, 1 = pedido
 # 0xFFFF0008 : LEDs          | escrita CPU | bits [1:0] de validade
 # 0xFFFF000C : Mostrador     | escrita CPU | bits [15:0] de caracteres
 #
 # CONVENCOES DE INTEGRACAO
+# - O pedido Mostrar Texto considera somente SW0 (bit 0).
+#   Os demais bits das chaves sao ignorados pelo software.
 # - O buffer aceita ate 255 caracteres mais NULL. O periferico deve garantir
 #   a terminacao e nao ultrapassar o buffer; o software nao verifica limites.
 # - O texto e armazenado em bytes consecutivos, em memoria little-endian.
@@ -91,6 +93,7 @@ main:
 # 2. Aguarda o pedido Mostrar Texto do periferico (polling).
 Espera_comando:
     lw   $t0, 0($s1)                         # Le o pedido em MMIO.
+    andi $t0, $t0, 0x0001			#verifica somente o SW0
     beq  $t0, $zero, Espera_comando           # Se zero, continua esperando.
 
 # 3. Novo comando: reinicia a leitura desde o inicio do texto.
