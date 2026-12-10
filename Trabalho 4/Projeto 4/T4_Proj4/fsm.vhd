@@ -35,7 +35,7 @@ entity fsm is
         chaves : in std_logic_vector(7 downto 0);
 
         --Display e LED
-        ctrl_dspl : in std_logic; -- 1: conteudo do registrador; 0: "110001"
+        ctrl_dspl : out std_logic; -- 1: conteudo do registrador; 0: "110001"
         led_en : out std_logic;
         dspl_en : out std_logic;
         
@@ -57,7 +57,7 @@ entity fsm is
         d_addr_mux, d_out_mux : out std_logic;
 
         d_address_CPU : in std_logic_vector(31  downto 0);
-        ce_CPU, rw_CPU, bw_CPU : in std_logic;
+        ce_CPU, rw_CPU, bw_CPU : in std_logic
     );
 end fsm;
 
@@ -73,10 +73,14 @@ architecture Behavioral of fsm is
     GO_NEXT_ADDR,
     RESUME_CPU,  
     --Mostra Texto
+    --Mostra Texto
     START_READ,
+    WAIT_LED_CPU,
+    WRITE_LED,
     WAIT_TEXT_CPU,
-	 DISPLAY_CHARS,
-    WAIT_FOR_USER
+	  DISPLAY_CHARS,
+    WAIT_FOR_PROX,
+    WAIT_END_USER
     );
 
     constant CMD_MOSTRA_TXT : std_logic_vector(31 downto 0) := x"FFFF0000";
@@ -84,33 +88,33 @@ architecture Behavioral of fsm is
     constant LED_CHAR : std_logic_vector(31 downto 0) := x"FFFF0008";
     constant MOSTRADOR : std_logic_vector(31 downto 0) := x"FFFF000C";
 
-    signal write_led, write_char, read_nex_char_req, espera_cmd : std_logic;
+    signal write_led_req, write_char, read_nex_char_req, espera_cmd : std_logic;
     signal pst, nst : STATE;
 begin
 
-    write_led <= '1' when 
+    write_led_req <= '1' when 
         d_address_CPU = LED_CHAR and 
         ce_CPU = '1' and 
         rw_CPU = '0' and 
-        bw_CPU = '1' else '0';
+        bw_CPU = '0' else '0';
     
     write_char <= '1' when
         d_address_CPU = MOSTRADOR and 
         ce_CPU = '1' and 
         rw_CPU = '0' and 
-        bw_CPU = '1' else '0';
+        bw_CPU = '0' else '0';
     
     read_nex_char_req <= '1' when
         d_address_CPU = PROX_PAR_CHAR and 
         ce_CPU = '1' and 
         rw_CPU = '1' and 
-        bw_CPU = '1' else '0';
+        bw_CPU = '0' else '0';
 
     espera_cmd <= '1' when 
         d_address_CPU = CMD_MOSTRA_TXT and 
         ce_CPU = '1' and 
         rw_CPU = '1' and 
-        bw_CPU = '1' else '0';
+        bw_CPU = '0' else '0';
 
     ctrl: process (clock, reset)
     begin 
@@ -121,14 +125,15 @@ begin
         end if;
     end process;
 
-    comb: process (pst, entra, proximo, chaves, suspend_ack)
+        comb: process (pst, entra, proximo, chaves, suspend_ack,
+                   write_led_req, write_char, read_nex_char_req, espera_cmd)
     begin 
         nst <= pst;
         dspl_en <= '0';
 		cmd_mux <= '0';
         prox_mux <= '0';
         addr_reset <= '0';
-        ctr_dspl <= '0';
+        ctrl_dspl <= '0';
         led_en <= '0';
         mostra_cmd <= '0';
         cmd_prox <= '0';
@@ -140,6 +145,9 @@ begin
         rw_per <= '0';
         d_out_mux <= '0';
         d_addr_mux <= '0';
+		  
+		  data_out <= (others => '0');
+        mmio_addr <= (others => '0');
 
         case pst is 
             when INIT =>
@@ -158,7 +166,7 @@ begin
                     bw_per <= '1';
                     rw_per <= '0';
 
-                    if chaves(0) = '1' then
+                    if chaves(0) = '0' then
                         nst <= SUSPEND_CPU;
                     else 
                         nst <= START_READ;
@@ -171,8 +179,8 @@ begin
                 ce_per <= '1';
                 bw_per <= '1';
                 rw_per <= '0';
-                d_out_mux => '1';
-                d_addr_mux => '1';
+                d_out_mux <= '1';
+                d_addr_mux <= '1';
                 mmio_addr <= CMD_MOSTRA_TXT;
 
                 --Vai para o o endereço de armazenamento inicial
@@ -182,19 +190,29 @@ begin
                     nst <= WAIT_TEXT_INPUT;
                 end if;
 
-            when WAIT_TEXT_INPUT =>
+--            when WAIT_TEXT_INPUT =>
+--                prox_mux <= '1';
+--                suspend <= '1';
+--                mostra_cmd <= '0';
+--                if proximo = '1' then
+--                    nst <= STORE_TEXT;
+--                end if;
+
+					 when WAIT_TEXT_INPUT =>
                 prox_mux <= '1';
                 suspend <= '1';
                 mostra_cmd <= '0';
-                if proximo = '1' then
+                if entra = '1' then
                     nst <= STORE_TEXT;
                 end if;
 
-            when STORE_TEXT =>
+                        when STORE_TEXT =>
                 ce_per <= '1';
                 bw_per <= '1';
                 rw_per <= '0';
                 suspend <= '1';
+                mostra_cmd <= '1';
+
                 if chaves = "00000000" then
                     nst <= RESUME_CPU;
                 else
@@ -213,80 +231,76 @@ begin
                     nst <= CMD_IN;
                 end if;
 
-            --Ciclo de escrita
-            when START_READ =>
-                --Limpa conteudo de Addr_Cmd_MostraTexto
-                ce_per <= '1';
-                bw_per <= '1';
-                rw_per <= '0';
-                d_out_mux <= '1';
-                d_addr_mux <= '1';
-                data_out <= (others => '0');
-                mmio_addr <= CMD_MOSTRA_TXT;
-                
+--            --Ciclo de escrita
+--            when START_READ =>
+--                --Limpa conteudo de Addr_Cmd_MostraTexto
+--                ce_per <= '1';
+--                bw_per <= '1';
+--                rw_per <= '0';
+--                d_out_mux <= '1';
+--                d_addr_mux <= '1';
+--                data_out <= (others => '0');
+--                mmio_addr <= CMD_MOSTRA_TXT;
+--                
+--                ctrl_dspl <= '1';
+--                nst <= WAIT_LED_CPU;
+
+
+				    when START_READ =>
+                -- Pedido permanece ativo ate a leitura pela CPU.
                 ctrl_dspl <= '1';
                 nst <= WAIT_LED_CPU;
 
-            when WAIT_LED_CPU =>
+                        when WAIT_LED_CPU =>
                 ctrl_dspl <= '1';
-                if write_led = '1' then
+                if write_led_req = '1' then
+                    led_en <= '1';
                     nst <= WRITE_LED;
                 end if;
-            
-            when WRITE_LED => 
-                if write_led = '0' then
-                    mmio_addr <= LED_CHAR;
-                    d_addr_mux <= '1';
-                    ce_per <= '1';
-                    bw_per <= '1';
-                    rw_per <= '1';
 
-                    ctrl_dspl <= '1';
-                    led_en <= '1';
+            when WRITE_LED =>
+                ctrl_dspl <= '1';
+                if write_led_req = '0' then
                     nst <= WAIT_TEXT_CPU;
                 end if;
 
             when WAIT_TEXT_CPU =>
                 ctrl_dspl <= '1';
-                if write_txt = '1' then
-                    nst <= DISPLAY CHARS;
+                if write_char = '1' then
+                    dspl_en <= '1';
+                    nst <= DISPLAY_CHARS;
                 end if;
 
-            when DISPLAY_CHARS =>
-                if write_txt = '0' then
-                    mmio_addr <= MOSTRADOR;
-                    d_addr_mux <= '1';
-                    ce_per <= '1';
-                    bw_per <= '1';
-                    rw_per <= '1';
+                        when DISPLAY_CHARS =>
+                ctrl_dspl <= '1';
 
-                    dspl_en <= '1';
-                    ctrl_dspl <= '1';
+                -- Identifica se a CPU terminou o texto
+                -- ou aguarda o pedido do proximo par.
+                if espera_cmd = '1' then
+                    nst <= WAIT_END_USER;
+                elsif read_nex_char_req = '1' then
                     nst <= WAIT_FOR_PROX;
                 end if;
 
             when WAIT_FOR_PROX =>
                 ctrl_dspl <= '1';
                 cmd_prox <= '1';
-                mostra_cmd <= '0';
-                mmio_addr <= PROX_PAR_CHAR;
-                d_addr_mux <= '1';
-                
+                prox_mux <= '1';
+
                 if proximo = '1' then
-                    if espera_cmd = '1' then 
-                        nst <= CMD_IN;
-                    elsif read_nex_char_req='1' then
-                        ce_per <= '1';
-                        bw_per <= '1';
-                        rw_per <= '0';
-                        nst <= WAIT_LED_CPU;
+                    nst <= WAIT_LED_CPU;
+                end if;
+
+            when WAIT_END_USER =>
+                ctrl_dspl <= '1';
+
+                if proximo = '1' then
+                    nst <= CMD_IN;
                 end if;
 
             when others =>
                 nst <= INIT;
         end case;
     end process;
-    
 
 end Behavioral;
-

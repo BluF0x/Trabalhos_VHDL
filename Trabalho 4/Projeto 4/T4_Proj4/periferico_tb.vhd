@@ -1,180 +1,188 @@
 library ieee;
 use ieee.std_logic_1164.all;
-use ieee.numeric_std.all;
 
--- Teste do periferico com CPU e RAM modeladas, sem FPGA ou BRAM.
-entity periferico_tb is end periferico_tb;
+-- T4 / Projeto 4: teste de integracao com CPU e BRAMs reais.
+-- DUT: perif_top (FSM, periferico, MIPS_S_withBRAMs).
+-- 10/12/2026: adaptacao do TB anterior para a interface da placa.
+-- Executar cada TEST_CASE separadamente. Validacao em ISim pendente.
+entity periferico_tb is
+    generic (
+        TEST_CASE : integer range 0 to 3 := 0;
+        -- Debounce original: DIVISION_RATE=4_000_000, clock de 50 MHz.
+        -- Reduzir somente se o divisor do DUT tambem for reduzido.
+        BUTTON_RECOVERY : time := 2 us
+		  
+    );
+end periferico_tb;
+
 architecture Behavioral of periferico_tb is
     signal clock, reset, entra, proximo : std_logic := '0';
     signal chaves : std_logic_vector(7 downto 0) := (others=>'0');
-    signal ce_CPU, rw_CPU, bw_CPU, suspend_ack : std_logic := '0';
-    signal data_out_CPU, d_address_CPU : std_logic_vector(31 downto 0) := (others=>'0');
-    signal ce_perif, rw_perif, bw_perif, suspend, LED1, LED0 : std_logic;
-    signal d_address_perif, data_out_perif : std_logic_vector(31 downto 0);
+    signal LED1, LED0 : std_logic;
     signal dec_ddp : std_logic_vector(7 downto 0);
     signal an : std_logic_vector(3 downto 0);
-    type buffer_type is array(0 to 255) of std_logic_vector(7 downto 0);
-    signal ram : buffer_type := (others=>x"FF");
-    signal writes : natural := 0;
-    constant CHECK_SCAN : boolean := true; -- Verifica anodos e segmentos
-	 constant BUTTON_RECOVERY : time := 500 ms;
     signal test_done : std_logic := '0';
+    signal test_stage : natural := 0;
+    constant CLK_PERIOD : time := 20 ns;
+    subtype byte_t is std_logic_vector(7 downto 0);
+    type display_t is array (3 downto 0) of byte_t;
+    constant IDLE_DISPLAY : display_t := (others=>x"00");
+    -- Segmentos ativos em zero, DP ativo em zero.
+    -- 4=99, 8=01, 5=49, C=63, F=71, E=61, 9=09.
+    constant HE_DISPLAY : display_t := (x"99",x"01",x"99",x"49");
+    constant LL_DISPLAY : display_t := (x"99",x"63",x"99",x"63");
+    constant O_DISPLAY : display_t := (x"99",x"70",x"FF",x"FF");
+    constant AB_DISPLAY : display_t := (x"99",x"9F",x"99",x"25");
+    constant AB_END_DISPLAY : display_t := (x"99",x"9F",x"99",x"24");
+    constant EMPTY_DISPLAY : display_t := (others=>x"03");
+    constant E9_DISPLAY : display_t := (x"61",x"08",x"FF",x"FF");
 begin
-    clock <= not clock after 10 ns when test_done='0' else '0';
-    dut: entity work.periferico port map(clock=>clock, reset=>reset, entra=>entra,
-        proximo=>proximo, chaves=>chaves, ce_CPU=>ce_CPU, rw_CPU=>rw_CPU, bw_CPU=>bw_CPU,
-        suspend_ack=>suspend_ack, data_out_CPU=>data_out_CPU, d_address_CPU=>d_address_CPU,
-        txt_end_reset=>'0', ce_perif=>ce_perif, rw_perif=>rw_perif, bw_perif=>bw_perif,
-        d_address_perif=>d_address_perif, data_out_perif=>data_out_perif,
-        suspend=>suspend, LED1=>LED1, LED0=>LED0, dec_ddp=>dec_ddp, an=>an);
-		 -- CPU suspende e retoma com atraso de um ciclo.
-		 process(clock)
-		 begin
-			  if rising_edge(clock) then
-					if reset='1' then suspend_ack<='0'; else suspend_ack<=suspend; end if;
-			  end if;
-		 end process;
+    clock <= not clock after CLK_PERIOD/2 when test_done='0' else '0';
 
-		 -- Memoria de dados opera na borda de descida.
-		 process(clock)
-		 begin
-			  if falling_edge(clock) then
-					if ce_perif='1' then
-						 assert suspend_ack='1' report "RAM sem suspend_ack" severity failure;
-						 assert rw_perif='0' and bw_perif='1' report "Operacao RAM incorreta" severity failure;
-						 assert d_address_perif(31 downto 8)=x"100100" report "Escrita fora do buffer" severity failure;
-						 ram(to_integer(unsigned(d_address_perif(7 downto 0))))<=data_out_perif(7 downto 0);
-						 writes<=writes+1;
-					end if;
-			  end if;
-		 end process;
+    -- As portas an e dec_ddp do top devem ter as mesmas larguras de dspl_drv.
+    dut: entity work.perif_top
+	         generic map(DEBOUNCE_DIVISION_RATE => 8)
+        port map(clock=>clock, reset=>reset, entra=>entra, proximo=>proximo,
+                 chaves=>chaves, an=>an, dec_ddp=>dec_ddp,
+                 led0=>LED0, led1=>LED1);
+
     stimulus: process
         procedure cycles(n: positive) is
-        begin 
-		  for i in 1 to n loop 
-		  wait until falling_edge(clock); 
-		  end loop; 
-		  wait for 1 ns;
-		  end;
-		  
-        procedure button(signal b: out std_logic; v: std_logic_vector(7 downto 0)) is
-        begin 
-		  
-		  chaves<=v; 
-		  b<='1'; 
-		  cycles(2); 
-		  b<='0'; 
-		  wait for BUTTON_RECOVERY;
-		  cycles(2); 
-		  end;
-		  
-        procedure read_cmd(a: std_logic_vector(31 downto 0); expected: std_logic) is
         begin
-            d_address_CPU<=a; ce_CPU<='1'; rw_CPU<='1'; bw_CPU<='0'; wait for 2 ns;
-            assert data_out_perif(0)=expected and data_out_perif(31 downto 1)=(31 downto 1=>'0')
-                report "Leitura de comando incorreta" severity failure;
-            cycles(1); ce_CPU<='0'; cycles(1);
-        end;
-        procedure write_cpu(a,d: std_logic_vector(31 downto 0)) is
-        begin
-            d_address_CPU<=a; data_out_CPU<=d; ce_CPU<='1'; rw_CPU<='0'; bw_CPU<='0';
-            cycles(1); ce_CPU<='0'; cycles(1);
-        end;
-        procedure scan_digit(a: std_logic_vector(3 downto 0); seg: std_logic_vector(7 downto 0)) is
-        begin
-            -- Driver original atualiza cada digito lentamente; nao confundir com MMIO.
-            wait until an=a for 5 ms;
-            assert an=a report "Timeout na varredura do display" severity failure;
+            for i in 1 to n loop
+                wait until falling_edge(clock);
+            end loop;
             wait for 1 ns;
-            assert dec_ddp=seg report "Segmentos/DP incorretos" severity failure;
-            wait until falling_edge(clock);
         end;
-		  
-		  procedure check_idle_display is
+
+        procedure button(signal b: out std_logic; v: byte_t) is
         begin
-            if CHECK_SCAN then
-                scan_digit("0111", "00000000");
-                scan_digit("1011", "00000000");
-                scan_digit("1101", "00000000");
-                scan_digit("1110", "00000000");
-            end if;
+            chaves <= v;
+            cycles(2);
+            b <= '1';
+            cycles(2);
+            b <= '0';
+            wait for BUTTON_RECOVERY;
+            cycles(2);
         end;
-		  
-        procedure pair(f,d: std_logic_vector(31 downto 0)) is
-        begin write_cpu(x"FFFF0008",f); write_cpu(x"FFFF000C",d); end;
+
+        procedure check_leds(expected: std_logic_vector(1 downto 0)) is
+        begin
+            assert (LED1 & LED0)=expected
+                report "FAIL: LEDs incorretos, etapa " & integer'image(test_stage)
+                severity failure;
+        end;
+
+        procedure check_display(expected: display_t;
+                                mask: std_logic_vector(3 downto 0)) is
+            variable seen: std_logic_vector(3 downto 0) := (others=>'0');
+            variable digit: integer range -1 to 3;
+        begin
+            -- Amostra na proxima mudanca de anodo, nao o digito antigo.
+            -- Driver original: aproximadamente 1 ms por digito.
+            for i in 1 to 8 loop
+                wait on an for 5 ms;
+                assert an'event report "FAIL: timeout na varredura do display"
+                    severity failure;
+                wait for 1 ns;
+                case an is
+                    when "0111" => digit := 3;
+                    when "1011" => digit := 2;
+                    when "1101" => digit := 1;
+                    when "1110" => digit := 0;
+                    when "1111" => digit := -1; -- digito desabilitado
+                    when others =>
+                        digit := -1;
+                        assert false report "FAIL: anodos invalidos" severity failure;
+                end case;
+                if digit >= 0 then
+                    if mask(digit)='1' then
+                        assert dec_ddp=expected(digit)
+                            report "FAIL: segmentos/DP incorretos, etapa " &
+                                integer'image(test_stage) & ", digito " & integer'image(digit)
+                            severity failure;
+                        seen(digit):='1';
+                    end if;
+                end if;
+                exit when (seen and mask)=mask;
+            end loop;
+            assert (seen and mask)=mask report "FAIL: digitos esperados nao observados"
+                severity failure;
+        end;
+
+        procedure check_idle is
+        begin
+            check_leds("00");
+            check_display(IDLE_DISPLAY,"1111");
+        end;
+
+        procedure next_pair is
+        begin
+            button(proximo,x"00");
+        end;
     begin
-	 
-        reset<='1'; cycles(3); reset<='0'; cycles(3);
-		  check_idle_display;
-        read_cmd(x"FFFF0000",'0');
-		  
-        -- Entrada HELLO via Entra; Proximo nao deve escrever.
-        button(entra,x"00"); assert suspend_ack='1' report "CPU nao suspendeu" severity failure;
-        button(proximo,x"58"); assert writes=0 report "Proximo escreveu texto" severity failure;
-        button(entra,x"48"); button(entra,x"45"); button(entra,x"4C");
-        button(entra,x"4C"); button(entra,x"4F"); button(entra,x"00"); cycles(4);
-        assert writes=6 and ram(0)=x"48" and ram(1)=x"45" and ram(2)=x"4C" and ram(3)=x"4C" and ram(4)=x"4F" and ram(5)=x"00" report "RAM HELLO incorreta" severity failure;
-        assert suspend_ack='0' report "CPU nao retomou" severity failure;
-		  check_idle_display;
-        read_cmd(x"FFFF0000",'0'); -- entrada nao dispara exibicao
-        button(entra,x"01"); read_cmd(x"FFFF0000",'1'); read_cmd(x"FFFF0004",'0');
-        
-		  
-		  pair(x"00000003",x"00004845"); assert LED1='1' and LED0='1' report "LEDs HE" severity failure;
-        
-		  if CHECK_SCAN then
-            scan_digit("0111", "10011001"); -- 4
-            scan_digit("1011", "00000001"); -- 8
-            scan_digit("1101", "10011001"); -- 4
-            scan_digit("1110", "01001001"); -- 5
-        end if;
-		  
-		  read_cmd(x"FFFF0000",'0'); read_cmd(x"FFFF0004",'0');
-        button(proximo,x"00"); read_cmd(x"FFFF0004",'1');
-        pair(x"00000003",x"00004C4C"); read_cmd(x"FFFF0004",'0');
-        button(proximo,x"00"); read_cmd(x"FFFF0004",'1');
-        pair(x"00000001",x"00004F00"); assert LED1='1' and LED0='0' report "LEDs O" severity failure;
-        if CHECK_SCAN then
-            scan_digit("0111", "10011001"); -- 4, DP apagado
-            scan_digit("1011", "01110000"); -- F, DP aceso
-        end if;
-        read_cmd(x"FFFF0004",'0'); button(proximo,x"00"); read_cmd(x"FFFF0000",'0');
-        assert LED1='0' and LED0='0' report "LEDs em espera" severity failure;
-		  check_idle_display;
-        report "PASS: HELLO entrada e exibicao" severity note;
-        -- Entrada vazia: novo texto deve reiniciar endereco.
-        button(entra,x"00"); button(entra,x"00"); cycles(4);
-        assert writes=7 and ram(0)=x"00" report "NULL ou reinicio do endereco incorreto" severity failure;
-        button(entra,x"01"); read_cmd(x"FFFF0000",'1');
-        pair(x"00000000",x"00000000"); assert LED1='0' and LED0='0' report "LEDs texto vazio" severity failure;
-        button(proximo,x"00"); read_cmd(x"FFFF0000",'0');
-		  read_cmd(x"FFFF0004",'0');
-        check_idle_display;
-        report "PASS: texto vazio" severity note;
-        -- Comprimento par: NULL em par separado, sem novo pedido apos o fim.
-        button(entra,x"00"); button(entra,x"41"); button(entra,x"42"); button(entra,x"00"); cycles(4);
-        assert writes=10 and ram(0)=x"41" and ram(1)=x"42" and ram(2)=x"00" report "RAM AB incorreta" severity failure;
-        button(entra,x"01"); read_cmd(x"FFFF0000",'1'); pair(x"00000003",x"00004142");
-        button(proximo,x"00"); read_cmd(x"FFFF0004",'1'); pair(x"00000000",x"00000000");
-        
-		  assert LED1='0' and LED0='0' report "LEDs incorretos apos NULL" severity failure;
-        
-		  if CHECK_SCAN then scan_digit("1110", "00100100"); end if; -- 2, DP aceso
-        read_cmd(x"FFFF0004",'0'); button(proximo,x"00"); read_cmd(x"FFFF0000",'0');
-		  read_cmd(x"FFFF0004",'0');
-        check_idle_display;
-		  report "PASS: comprimento par e NULL" severity note;
-		  
-        test_done<='1'; report "PASS: periferico_tb" severity note; wait;
-    end process;
-    
-	 
-	 watchdog: process
-    begin 
-	   wait until test_done='1' for 32 * BUTTON_RECOVERY + 50 ms;
-        assert test_done='1' report "TIMEOUT periferico_tb" severity failure;
+        reset<='1'; cycles(5); reset<='0'; cycles(5);
+        test_stage<=1; cycles(1);
+        check_idle;
+        report "PASS: reset e display inicial" severity note;
+
+        -- Entrada de texto: SW0=0, demais bits nao selecionam o modo.
+        test_stage<=2; cycles(1);
+        button(entra,x"FE");
+        -- Proximo nao deve inserir X no buffer.
+        button(proximo,x"58");
+        case TEST_CASE is
+            when 0 =>
+                button(entra,x"48"); button(entra,x"45");
+                button(entra,x"4C"); button(entra,x"4C"); button(entra,x"4F");
+            when 1 =>
+                button(entra,x"41"); button(entra,x"42");
+            when 2 => null;
+            when 3 => button(entra,x"E9");
+        end case;
+        button(entra,x"00"); -- NULL encerra a entrada.
+        test_stage<=3; cycles(1);
+        check_idle;
+
+        -- Mostrar Texto: SW0=1, demais chaves em 1 (teste FE/FF).
+        test_stage<=4; cycles(1);
+        button(entra,x"FF");
+                case TEST_CASE is
+            when 0 =>
+                check_leds("11"); check_display(HE_DISPLAY,"1111");
+                test_stage<=5; cycles(1); next_pair;
+                check_leds("11"); check_display(LL_DISPLAY,"1111");
+                test_stage<=6; cycles(1); next_pair;
+                check_leds("10"); check_display(O_DISPLAY,"1100");
+
+            when 1 =>
+                check_leds("11");
+                check_display(AB_DISPLAY,"1111");
+
+                test_stage<=5; cycles(1); next_pair;
+
+                check_leds("00");
+                check_display(AB_END_DISPLAY,"1111");
+
+            when 2 =>
+                check_leds("00");
+                check_display(EMPTY_DISPLAY,"1111");
+
+            when 3 =>
+                check_leds("10"); check_display(E9_DISPLAY,"1100");
+        end case;
+        test_stage<=7; cycles(1);
+        next_pair;
+        check_idle;
+        test_stage<=8; test_done<='1';
+        report "PASS: Projeto 4 integrado, caso " & integer'image(TEST_CASE) severity note;
         wait;
     end process;
-	 
-	 
+
+    watchdog: process
+    begin
+        wait until test_done='1' for 16*BUTTON_RECOVERY+100 ms;
+        assert test_done='1' report "FAIL: timeout Projeto 4" severity failure;
+        wait;
+    end process;
 end Behavioral;

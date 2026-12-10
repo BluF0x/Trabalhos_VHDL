@@ -30,12 +30,17 @@ use IEEE.STD_LOGIC_1164.ALL;
 --use UNISIM.VComponents.all;
 
 entity perif_top is
+    generic (
+        DEBOUNCE_DIVISION_RATE : integer := 4_000_000
+    );
+
     port(clock, reset : in std_logic;
         entra, proximo : in std_logic;
         chaves : in std_logic_vector(7 downto 0);
-        an, dec_ddp : out std_logic;
-        led0, led1 : out std_logic;
-    )
+        an : out std_logic_vector(3 downto 0);
+        dec_ddp : out std_logic_vector(7 downto 0);
+        led0, led1 : out std_logic
+    );
 end perif_top;
 
 architecture Behavioral of perif_top is
@@ -43,7 +48,7 @@ architecture Behavioral of perif_top is
     signal mmio_addr : std_logic_vector(31 downto 0);
 
     signal entra_in, prox_in : std_logic;
-    signal ctrl-dspl_int, led_en_int, dspl_en_int : std_logic;
+    signal ctrl_dspl_int, led_en_int, dspl_en_int : std_logic;
     signal cmd_mux_int, prox_mux_int, addr_reset_int : std_logic;
     signal mostra_cmd_int, cmd_prox_int : std_logic;
     signal txt_end_reset_int, txt_end_en_int : std_logic;
@@ -61,18 +66,34 @@ architecture Behavioral of perif_top is
 
 begin
 
+    sel_CPU_int <= '0';
+
+    suspend_int <= suspend_fsm_int;
+    ce_Per_int <= ce_per_fsm_int;
+    rw_Per_int <= rw_per_fsm_int;
+    bw_Per_int <= bw_per_fsm_int;
+
+    data_out_per_fsm <= data_out_int;
+    d_address_per_fsm <= mmio_addr;
+
+
+
     -- Mux que troca o input da CPU entre periferico e fsm 
     data_out_per_int <= data_out_per_fsm when d_out_mux = '1' else data_out_per_p;
-    d_address_per_int <= d_addres_per_fsm when d_addr_mux = '1' else d_address_per_p;
-
-    deb_entra: entity work.debounce port map(
+    d_address_per_int <= d_address_per_fsm when d_addr_mux = '1' else d_address_per_p;
+	 
+        deb_entra: entity work.debounce
+    generic map(DIVISION_RATE => DEBOUNCE_DIVISION_RATE)
+    port map(
         clock=> clock,
         reset=> reset,
         key=> entra,
         debkey=> entra_in
     );
 
-    deb_proximo: entity work.debounce port map(
+        deb_proximo: entity work.debounce
+    generic map(DIVISION_RATE => DEBOUNCE_DIVISION_RATE)
+    port map(
         clock=> clock,
         reset=> reset,
         key=> proximo,
@@ -124,12 +145,19 @@ begin
         d_address_CPU => d_address_CPU_int,
         txt_end_reset => txt_end_reset_int,
         txt_end_en => txt_end_en_int,
-        ce_perif => ce_Per_int,
-        rw_perif => rw_Per_int,
-        bw_perif => bw_Per_int,
+        ctrl_dspl => ctrl_dspl_int,
+        char_ff_en => led_en_int,
+        dspl_reg_en => dspl_en_int,
+        mostra_cmd => mostra_cmd_int,
+                cmd_prox => cmd_prox_int,
+        cmd_mux => cmd_mux_int,
+        prox_mux => prox_mux_int,
+        ce_perif => open,
+        rw_perif => open,
+        bw_perif => open,
         d_address_perif => d_address_per_p,
         data_out_perif => data_out_per_p,
-        suspend => suspend_int,
+        suspend => open,
         LED1 => led1,
         LED0 => led0,
         dec_ddp => dec_ddp,
