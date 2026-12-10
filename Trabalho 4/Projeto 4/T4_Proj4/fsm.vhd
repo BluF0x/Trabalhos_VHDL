@@ -48,7 +48,6 @@ entity fsm is
         --End. do texto e CPU
         txt_end_reset : out std_logic; 
         txt_end_en : out std_logic;
-
         
         --CPU
         suspend_ack : in std_logic;
@@ -126,7 +125,7 @@ begin
     begin 
         nst <= pst;
         dspl_en <= '0';
-		  cmd_mux <= '0';
+		cmd_mux <= '0';
         prox_mux <= '0';
         addr_reset <= '0';
         ctr_dspl <= '0';
