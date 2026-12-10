@@ -1,185 +1,80 @@
-----------------------------------------------------------------------------------
--- Company: 
--- Engineer: 
--- 
--- Create Date:    19:34:26 12/08/2026 
--- Design Name: 
--- Module Name:    fsm - Behavioral 
--- Project Name: 
--- Target Devices: 
--- Tool versions: 
--- Description: 
---
--- Dependencies: 
---
--- Revision: 
--- Revision 0.01 - File Created
--- Additional Comments: 
---
-----------------------------------------------------------------------------------
-library IEEE;
-use IEEE.STD_LOGIC_1164.ALL;
+library ieee;
+use ieee.std_logic_1164.all;
 
--- Uncomment the following library declaration if using
--- arithmetic functions with Signed or Unsigned values
---use IEEE.NUMERIC_STD.ALL;
-
--- Uncomment the following library declaration if instantiating
--- any Xilinx primitives in this code.
---library UNISIM;
---use UNISIM.VComponents.all;
-
+-- Bloco de controle: entradas dos botoes ja tratadas (pulsos de um ciclo).
 entity fsm is
-    port ( clock, reset : in std_logic;
-        entra, proximo : in std_logic;
-        chaves : in std_logic_vector(7 downto 0);
-
-        --Display e LED
-        ctrl_dspl : in std_logic; -- 1: conteudo do registrador; 0: "110001"
-        led_en : out std_logic;
-        dspl_en : out std_logic;
-        ctr_dspl : out std_logic;
-        
-        --Input
-        cmd_mux, prox_mux : out std_logic;
-        addr_reste : out std_logic;
-        mostra_cmd : out std_logic; -- 1: botões | 0: chaves
-        cmd_prox : out std_logic;
-
-        --End. do texto
-        txt_end_reset : out std_logic; 
-        txt_end_en : out std_logic;
-        
-        --CPU
-        suspend_ack : in std_logic;
-        suspend : out std_logic
-        ce_per, rw_per, ce_per : out std_logic;
-    );
+    port (clock, reset : in std_logic;
+          entra, proximo : in std_logic;
+          chaves : in std_logic_vector(7 downto 0);
+          suspend_ack, wr_disp, fim_par, fim_entrada : in std_logic;
+          suspend, cmd_mostra, cmd_prox : out std_logic;
+          txt_end_reset, txt_end_en, capture_char, store_char : out std_logic;
+          ctrl_dspl, clear_display : out std_logic);
 end fsm;
-
 architecture Behavioral of fsm is
-    type STATE is 
-    (
-    INIT, 
-    CMD_IN, 
-    --Armazena Texto
-    SUSPEND_CPU, 
-    WAIT_TEXT_INPUT,
-    STORE_TEXT,
-    GO_NEXT_ADDR,
-    RESUME_CPU,  
-    --Mostra Texto
-    START_READ,
-    WAIT_TEXT_CPU,
-    WAIT_FOR_USER
-    );
-
+    type STATE is (INIT, CMD_IN, SUSPEND_CPU, WAIT_TEXT_INPUT,
+                   STORE_TEXT, GO_NEXT_ADDR, RESUME_CPU, START_READ,
+                   WAIT_TEXT_CPU, WAIT_FOR_USER, WAIT_LAST_USER);
     signal pst, nst : STATE;
 begin
-
-    ctrl: process (clock, reset)
-    begin 
-        if reset='1' then
-            pst <= INIT;
-        elsif clock'event and clock='1' then
-            pst <= nst;
+    process(clock, reset)
+    begin
+        if reset='1' then pst <= INIT;
+        elsif rising_edge(clock) then pst <= nst;
         end if;
     end process;
-
-    comb: process (pst)
-    begin 
+    process(pst, entra, proximo, chaves, suspend_ack, wr_disp, fim_par, fim_entrada)
+    begin
         nst <= pst;
-        dspl_en <= '0';
-        cmd_ovr <= '0';
-        prox_ovr <= '0';
-        addr_reste <= '0';
-        ctr_dspl <= '0';
-        led_en <= '0';
-        mostra_cmd <= '0';
-        cmd_prox <= '0';
-        suspend <= '0';
-        txt_end_reset <= '0';
-        txt_end_en <= '0';
-        ce_per <= '0';
-        bw_per <= '1';
-        rw_per <= '0';
-
-        case pst is 
+        suspend <= '0'; cmd_mostra <= '0'; cmd_prox <= '0';
+        txt_end_reset <= '0'; txt_end_en <= '0'; capture_char <= '0'; store_char <= '0';
+        ctrl_dspl <= '0'; clear_display <= '0';
+        case pst is
             when INIT =>
-                addr_reste <= '1';
-                nst <= CMD_IN;
-
+                txt_end_reset <= '1'; clear_display <= '1'; nst <= CMD_IN;
             when CMD_IN =>
-                cmd_mux => '1'; 
-                cmd_prox => '0';
-                mostra_cmd => '1';
-                if entra = '1' then
-                    if chaves(0) = '1' then
-                        nst <= SUSPEND_CPU;
-                    else 
-                        nst <= START_READ;
+                if entra='1' then
+                    if chaves(0)='0' then nst <= SUSPEND_CPU;
+                    else nst <= START_READ;
                     end if;
                 end if;
-
             when SUSPEND_CPU =>
-                txt_end_reset <= '1'; --Vai para o o endereço de armazenamento inicial
-                suspend <= '1';
-                if suspend_ack = '1' then
-                    nst <= WAIT_TEXT_INPUT;
-                end if;
-
+                suspend <= '1'; txt_end_reset <= '1';
+                if suspend_ack='1' then nst <= WAIT_TEXT_INPUT; end if;
             when WAIT_TEXT_INPUT =>
-                prox_mux <= '1';
                 suspend <= '1';
-                mostra_cmd <= '0';
-                if proximo = '1' then
-                    nst <= STORE_TEXT;
-                end if;
-
+                if entra='1' then capture_char <= '1'; nst <= STORE_TEXT; end if;
             when STORE_TEXT =>
-                ce_per <= '1';
-                bw_per <= '1';
-                rw_per <= '1';
-                suspend <= '1';
-                if chaves = "00000000" then
-                    nst <= RESUME_CPU;
-                else
-                    nst <= GO_NEXT_ADDR;
+                suspend <= '1'; store_char <= suspend_ack;
+                if suspend_ack='1' then
+                    if fim_entrada='1' then nst <= RESUME_CPU;
+                    else nst <= GO_NEXT_ADDR;
+                    end if;
                 end if;
-
             when GO_NEXT_ADDR =>
-                suspend <= '1';
-                txt_end_en <= '1';
-                nst <= WAIT_TEXT_INPUT;
-                
-            
+                suspend <= '1'; txt_end_en <= '1'; nst <= WAIT_TEXT_INPUT;
             when RESUME_CPU =>
-                suspend => '0';
-                if suspend_ack = '0' then
-                    nst <= START_READ;
-                end if;
-
+                if suspend_ack='0' then nst <= INIT; end if;
             when START_READ =>
-                addr_reste <= '1';
-                ctr_dspl <= '1';
-                cmd_prox <= '1';
-                nst <= WAIT_TEXT_CPU;
-
+                ctrl_dspl <= '1'; cmd_mostra <= '1';
+                if wr_disp='1' then
+                    if fim_par='1' then nst <= WAIT_LAST_USER;
+                    else nst <= WAIT_FOR_USER;
+                    end if;
+                end if;
             when WAIT_TEXT_CPU =>
-                if suspend_ack = '0' then
-                    nst <= WAIT_FOR_USER;
+                ctrl_dspl <= '1'; cmd_prox <= '1';
+                if wr_disp='1' then
+                    if fim_par='1' then nst <= WAIT_LAST_USER;
+                    else nst <= WAIT_FOR_USER;
+                    end if;
                 end if;
-
             when WAIT_FOR_USER =>
-                if proximo = '1' then
-                    nst <= CMD_IN;
-                end if;
-
-            when others =>
-                nst <= INIT;
+                ctrl_dspl <= '1';
+                if proximo='1' then nst <= WAIT_TEXT_CPU; end if;
+            when WAIT_LAST_USER =>
+                ctrl_dspl <= '1';
+                if proximo='1' then nst <= INIT; end if;
         end case;
     end process;
-    
-
 end Behavioral;
-
