@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="/home/ise/Desktop/T4_Proj4/debounce_tb_isim_beh.wdb" id="1" type="auto">
+         <top_modules>
+            <top_module name="debounce_tb" />
+            <top_module name="std_logic_1164" />
+            <top_module name="std_logic_arith" />
+            <top_module name="std_logic_unsigned" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <WVObjectSize size="6" />
+   <wvobject fp_name="/debounce_tb/clock" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">clock</obj_property>
+      <obj_property name="ObjectShortName">clock</obj_property>
+   </wvobject>
+   <wvobject fp_name="/debounce_tb/reset" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">reset</obj_property>
+      <obj_property name="ObjectShortName">reset</obj_property>
+   </wvobject>
+   <wvobject fp_name="/debounce_tb/key" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">key</obj_property>
+      <obj_property name="ObjectShortName">key</obj_property>
+   </wvobject>
+   <wvobject fp_name="/debounce_tb/debkey" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">debkey</obj_property>
+      <obj_property name="ObjectShortName">debkey</obj_property>
+   </wvobject>
+   <wvobject fp_name="/debounce_tb/pulse_count" type="other" db_ref_id="1">
+      <obj_property name="ElementShortName">pulse_count</obj_property>
+      <obj_property name="ObjectShortName">pulse_count</obj_property>
+   </wvobject>
+   <wvobject fp_name="/debounce_tb/test_done" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">test_done</obj_property>
+      <obj_property name="ObjectShortName">test_done</obj_property>
+   </wvobject>
+</wave_config>
