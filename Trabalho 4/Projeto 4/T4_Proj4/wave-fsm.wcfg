@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="/home/ise/Desktop/T4_Proj4/fsm_tb_isim_beh.wdb" id="1" type="auto">
+         <top_modules>
+            <top_module name="fsm_tb" />
+            <top_module name="std_logic_1164" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <WVObjectSize size="35" />
+   <wvobject fp_name="/fsm_tb/clock" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">clock</obj_property>
+      <obj_property name="ObjectShortName">clock</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/reset" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">reset</obj_property>
+      <obj_property name="ObjectShortName">reset</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/entra" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">entra</obj_property>
+      <obj_property name="ObjectShortName">entra</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/proximo" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">proximo</obj_property>
+      <obj_property name="ObjectShortName">proximo</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/chaves" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">chaves[7:0]</obj_property>
+      <obj_property name="ObjectShortName">chaves[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/cmd_pending" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">cmd_pending</obj_property>
+      <obj_property name="ObjectShortName">cmd_pending</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/prox_pending" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">prox_pending</obj_property>
+      <obj_property name="ObjectShortName">prox_pending</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/cmd_switches_in" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">cmd_switches_in[7:0]</obj_property>
+      <obj_property name="ObjectShortName">cmd_switches_in[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/cmd_read" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">cmd_read</obj_property>
+      <obj_property name="ObjectShortName">cmd_read</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/prox_read" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">prox_read</obj_property>
+      <obj_property name="ObjectShortName">prox_read</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/suspend_ack" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">suspend_ack</obj_property>
+      <obj_property name="ObjectShortName">suspend_ack</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/d_address_cpu" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">d_address_cpu[31:0]</obj_property>
+      <obj_property name="ObjectShortName">d_address_cpu[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/ce_cpu" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">ce_cpu</obj_property>
+      <obj_property name="ObjectShortName">ce_cpu</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/bw_cpu" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">bw_cpu</obj_property>
+      <obj_property name="ObjectShortName">bw_cpu</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/rw_cpu" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">rw_cpu</obj_property>
+      <obj_property name="ObjectShortName">rw_cpu</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/ctrl_dspl" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">ctrl_dspl</obj_property>
+      <obj_property name="ObjectShortName">ctrl_dspl</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/led_en" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">led_en</obj_property>
+      <obj_property name="ObjectShortName">led_en</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/dspl_en" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">dspl_en</obj_property>
+      <obj_property name="ObjectShortName">dspl_en</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/cmd_mux" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">cmd_mux</obj_property>
+      <obj_property name="ObjectShortName">cmd_mux</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/prox_mux" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">prox_mux</obj_property>
+      <obj_property name="ObjectShortName">prox_mux</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/addr_reset" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">addr_reset</obj_property>
+      <obj_property name="ObjectShortName">addr_reset</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/mostra_cmd" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">mostra_cmd</obj_property>
+      <obj_property name="ObjectShortName">mostra_cmd</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/cmd_prox" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">cmd_prox</obj_property>
+      <obj_property name="ObjectShortName">cmd_prox</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/txt_end_reset" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">txt_end_reset</obj_property>
+      <obj_property name="ObjectShortName">txt_end_reset</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/txt_end_en" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">txt_end_en</obj_property>
+      <obj_property name="ObjectShortName">txt_end_en</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/suspend" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">suspend</obj_property>
+      <obj_property name="ObjectShortName">suspend</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/ce_per" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">ce_per</obj_property>
+      <obj_property name="ObjectShortName">ce_per</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/rw_per" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">rw_per</obj_property>
+      <obj_property name="ObjectShortName">rw_per</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/bw_per" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">bw_per</obj_property>
+      <obj_property name="ObjectShortName">bw_per</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/d_addr_mux" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">d_addr_mux</obj_property>
+      <obj_property name="ObjectShortName">d_addr_mux</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/d_out_mux" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">d_out_mux</obj_property>
+      <obj_property name="ObjectShortName">d_out_mux</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/data_out" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">data_out[31:0]</obj_property>
+      <obj_property name="ObjectShortName">data_out[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/mmio_addr" type="array" db_ref_id="1">
+      <obj_property name="ElementShortName">mmio_addr[31:0]</obj_property>
+      <obj_property name="ObjectShortName">mmio_addr[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/test_stage" type="other" db_ref_id="1">
+      <obj_property name="ElementShortName">test_stage</obj_property>
+      <obj_property name="ObjectShortName">test_stage</obj_property>
+   </wvobject>
+   <wvobject fp_name="/fsm_tb/test_done" type="logic" db_ref_id="1">
+      <obj_property name="ElementShortName">test_done</obj_property>
+      <obj_property name="ObjectShortName">test_done</obj_property>
+   </wvobject>
+</wave_config>
