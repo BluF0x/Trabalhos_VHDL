@@ -44,18 +44,26 @@ architecture Behavioral of perif_top is
 
     signal entra_in, prox_in : std_logic;
     signal ctrl-dspl_int, led_en_int, dspl_en_int : std_logic;
+    signal cmd_mux_int, prox_mux_int, addr_reset_int : std_logic;
+    signal mostra_cmd_int, cmd_prox_int : std_logic;
+    signal txt_end_reset_int, txt_end_en_int : std_logic;
+    signal suspend_fsm_int, ce_per_fsm_int, rw_per_fsm_int, bw_per_fsm_int : std_logic;
+    signal data_out_int : std_logic_vector(31 downto 0);
 
     -- CPU signals
     signal sel_CPU_int, reset_CPU_int : std_logic;
     signal suspend_int, suspend_ack_int : std_logic;
     signal ce_Per_int, rw_Per_int, bw_Per_int : std_logic;
     signal ce_CPU_int, rw_CPU_int, bw_CPU_int : std_logic;
-    signal d_address_per_int, d_address_per_p, d_address_Per_fsm data_out_per_int, data_out_per_p, data_out_per_fsm  : std_logic_vector(31 downto 0);
+    signal d_address_per_int, d_address_per_p, d_address_Per_fsm : std_logic_vector(31 downto 0);
+    signal data_out_per_int, data_out_per_p, data_out_per_fsm  : std_logic_vector(31 downto 0);
     signal d_address_CPU_int, data_out_CPU_int, data_out_RAM_int : std_logic_vector(31 downto 0);
 
 begin
 
+    -- Mux que troca o input da CPU entre periferico e fsm 
     data_out_per_int <= data_out_per_fsm when d_out_mux = '1' else data_out_per_p;
+    d_address_per_int <= d_addres_per_fsm when d_addr_mux = '1' else d_address_per_p;
 
     deb_entra: entity work.debounce port map(
         clock=> clock,
@@ -80,22 +88,22 @@ begin
         ctrl_dspl => ctrl_dspl_int,
         led_en => led_en_int,
         dspl_en => dspl_en_int,
-        cmd_mux => ,
-        prox_mux => ,
-        addr_reset => ,
-        mostra_cmd => ,
-        cmd_prox => ,
-        txt_end_reset => ,
-        txt_end_en => ,
+        cmd_mux => cmd_mux_int,
+        prox_mux => prox_mux_int,
+        addr_reset => addr_reset_int,
+        mostra_cmd => mostra_cmd_int,
+        cmd_prox => cmd_prox_int,
+        txt_end_reset => txt_end_reset_int,
+        txt_end_en => txt_end_en_int,
         suspend_ack => suspend_ack_int,
-        suspend => ,
-        ce_per => ,
-        rw_per => ,
-        bw_per => ,
-        data_out => ,
-        mmio_addr => ,
-        d_addr_mux => ,
-        d_out_mux => ,
+        suspend => suspend_fsm_int,
+        ce_per => ce_per_fsm_int,
+        rw_per => rw_per_fsm_int,
+        bw_per => bw_per_fsm_int,
+        data_out => data_out_int,
+        mmio_addr => mmio_addr,
+        d_addr_mux => d_addr_mux,
+        d_out_mux => d_out_mux,
         d_address_CPU => d_address_CPU_int,
         ce_CPU => ce_CPU_int,
         rw_CPU => rw_CPU_int,
@@ -114,13 +122,13 @@ begin
         suspend_ack => suspend_ack_int,
         data_out_CPU => data_out_CPU_int,
         d_address_CPU => d_address_CPU_int,
-        txt_end_reset => ,
-        txt_end_en => ,
+        txt_end_reset => txt_end_reset_int,
+        txt_end_en => txt_end_en_int,
         ce_perif => ce_Per_int,
         rw_perif => rw_Per_int,
         bw_perif => bw_Per_int,
-        d_address_perif => d_address_Per_p,
-        data_out_perif => data_out_Per_p,
+        d_address_perif => d_address_per_p,
+        data_out_perif => data_out_per_p,
         suspend => suspend_int,
         LED1 => led1,
         LED0 => led0,
@@ -137,8 +145,8 @@ begin
         ce_Per => ce_Per_int,
         rw_Per => rw_Per_int,
         bw_Per => bw_Per_int,
-        d_address_Per => d_address_Per_int,
-        data_out_Per => data_out_Per_int,
+        d_address_Per => d_address_per_int,
+        data_out_Per => data_out_per_int,
         suspend_ack => suspend_ack_int,
         ce_CPU => ce_CPU_int,
         rw_CPU => rw_CPU_int,
