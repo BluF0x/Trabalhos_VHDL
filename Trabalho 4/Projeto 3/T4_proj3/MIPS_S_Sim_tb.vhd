@@ -318,7 +318,7 @@ begin
 
     -- Leitura MMIO: registradores de pedido independentes da RAM.
     -- Os pedidos ficam ativos ate o software enviar o par solicitado.
-    cmd_word <= (0 => cmd_mostra, others => '0');
+        cmd_word <= x"000000FF" when cmd_mostra='1' else x"000000FE";
     next_word <= (0 => cmd_proximo, others => '0');
     data_cpu <= Ddata when rstCPU='0' and ce='1' and rw='1'
                          and ram_sel='1' else
