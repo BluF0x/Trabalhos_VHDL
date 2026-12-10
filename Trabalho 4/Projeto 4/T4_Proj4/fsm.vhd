@@ -49,11 +49,6 @@ entity fsm is
         txt_end_reset : out std_logic; 
         txt_end_en : out std_logic;
 
-        --Sinais do decoder
-        write_led : in std_logic;
-        write_char : in std_logic;
-        read_next_char_req : in std_logic;
-        espera_cmd : in std_logic;
         
         --CPU
         suspend_ack : in std_logic;
@@ -61,6 +56,9 @@ entity fsm is
         ce_per, rw_per, bw_per : out std_logic;
         data_out, mmio_addr : out std_logic_vector(31 downto 0);
         d_addr_mux, d_out_mux : out std_logic;
+
+        d_address_CPU : in std_logic_vector(31  downto 0);
+        ce_CPU, rw_CPU, bw_CPU : in std_logic;
     );
 end fsm;
 
@@ -87,8 +85,33 @@ architecture Behavioral of fsm is
     constant LED_CHAR : std_logic_vector(31 downto 0) := x"FFFF0008";
     constant MOSTRADOR : std_logic_vector(31 downto 0) := x"FFFF000C";
 
+    signal write_led, write_char, read_nex_char_req, espera_cmd : std_logic;
     signal pst, nst : STATE;
 begin
+
+    write_led <= '1' when 
+        d_address_CPU = LED_CHAR and 
+        ce_CPU = '1' and 
+        rw_CPU = '0' and 
+        bw_CPU = '1' else '0';
+    
+    write_char <= '1' when
+        d_address_CPU = MOSTRADOR and 
+        ce_CPU = '1' and 
+        rw_CPU = '0' and 
+        bw_CPU = '1' else '0';
+    
+    read_nex_char_req <= '1' when
+        d_address_CPU = PROX_PAR_CHAR and 
+        ce_CPU = '1' and 
+        rw_CPU = '1' and 
+        bw_CPU = '1' else '0';
+
+    espera_cmd <= '1' when 
+        d_address_CPU = CMD_MOSTRA_TXT and 
+        ce_CPU = '1' and 
+        rw_CPU = '1' and 
+        bw_CPU = '1' else '0';
 
     ctrl: process (clock, reset)
     begin 
